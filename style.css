@@ -61,6 +61,13 @@ a,summary,#update,#allVersions{display:block;padding:10px 0}
 .pref{padding:14px 16px;background:#272b2e;border-radius:15px}
 .pref h3{margin:0 0 10px;font-size:1rem}
 .pref label,.bar{justify-content:space-between;gap:12px}
+#saveMode{border:0;min-inline-size:0;padding:0;margin:12px 0 0}
+#saveMode legend{width:100%;border-top:1px solid var(--ring);padding:14px 0 6px;font-weight:600}
+#saveMode label{justify-content:flex-start;cursor:pointer;min-height:44px}
+#saveMode input{accent-color:var(--accent);width:20px;height:20px;margin:0;flex:none}
+#saveMode input:checked+span{color:var(--accent);font-weight:600}
+#saveGuide,#settingWarning{font-size:.88rem;margin-top:6px}
+#settingWarning{color:#ffcb98}
 #percent{color:var(--accent)}
 #opacity{width:100%;margin:0;accent-color:var(--accent);min-height:38px}
 footer{border-top:1px solid var(--ring);font-size:.9rem}

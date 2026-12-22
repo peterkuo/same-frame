@@ -56,7 +56,14 @@ const messages = {
     "all": "Select all",
     "none": "Deselect all",
     "save": "Download",
-    "share": "Share"
+    "share": "Share",
+    "afterShot": "Saving photos",
+    "saveLater": "Save later",
+    "saveEach": "After each shot",
+    "saveGroup": "After each set",
+    "saveGuide": "Open the share sheet after each shot or tap “New frame” to share the whole set. On iPhone, choose “Save Image”.",
+    "shareFallback": "Unable to open sharing. Your photos are selected. Try sharing again or download them.",
+    "settingWarning": "This choice applies only until you leave."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -113,7 +120,14 @@ const messages = {
     "all": "全選",
     "none": "取消全選",
     "save": "下載",
-    "share": "分享"
+    "share": "分享",
+    "afterShot": "拍攝後儲存",
+    "saveLater": "稍後儲存",
+    "saveEach": "每張拍完儲存",
+    "saveGroup": "每組拍完儲存",
+    "saveGuide": "選「每張」會在拍完後開啟分享選單。選「每組」則在按「重新構圖」時一次分享整組。iPhone 請再點「儲存影像」。",
+    "shareFallback": "無法開啟分享選單。已勾選照片，請重試分享或下載。",
+    "settingWarning": "無法記住設定，這次仍可使用。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -170,7 +184,14 @@ const messages = {
     "all": "全选",
     "none": "取消全选",
     "save": "下载",
-    "share": "分享"
+    "share": "分享",
+    "afterShot": "拍摄后保存",
+    "saveLater": "稍后保存",
+    "saveEach": "每张拍完保存",
+    "saveGroup": "每组拍完保存",
+    "saveGuide": "每张拍完打开分享菜单，或按“重新构图”一次分享整组。iPhone 上请再选“存储图像”。",
+    "shareFallback": "无法打开分享菜单。照片已选中，请重试分享或下载。",
+    "settingWarning": "无法记住设置，仅本次有效。"
   },
   "ja": {
     "name": "日本語",
@@ -227,7 +248,14 @@ const messages = {
     "all": "すべて選択",
     "none": "選択解除",
     "save": "ダウンロード",
-    "share": "共有"
+    "share": "共有",
+    "afterShot": "撮影後の保存",
+    "saveLater": "あとで保存",
+    "saveEach": "1 枚ごとに保存",
+    "saveGroup": "一組ずつ保存",
+    "saveGuide": "撮影ごと、または「構図をリセット」を押したときにまとめて共有メニューを開きます。iPhone では「画像を保存」を選びます。",
+    "shareFallback": "共有できません。選択した写真を再度共有するかダウンロードしてください。",
+    "settingWarning": "この設定は今回のみ有効です。"
   },
   "ko": {
     "name": "한국어",
@@ -284,7 +312,14 @@ const messages = {
     "all": "전체 선택",
     "none": "선택 해제",
     "save": "다운로드",
-    "share": "공유"
+    "share": "공유",
+    "afterShot": "촬영 후 저장",
+    "saveLater": "나중에 저장",
+    "saveEach": "한 장마다 저장",
+    "saveGroup": "한 세트씩 저장",
+    "saveGuide": "한 장씩 찍을 때 또는 ‘새 구도’를 눌러 한 세트를 마칠 때 공유 메뉴가 열립니다. iPhone에서는 ‘이미지 저장’을 선택하세요.",
+    "shareFallback": "공유 메뉴를 열 수 없습니다. 선택된 사진을 다시 공유하거나 다운로드하세요.",
+    "settingWarning": "이 설정은 이번에만 적용됩니다."
   },
   "es": {
     "name": "Español",
@@ -341,7 +376,14 @@ const messages = {
     "all": "Seleccionar todo",
     "none": "Desmarcar todo",
     "save": "Descargar",
-    "share": "Compartir"
+    "share": "Compartir",
+    "afterShot": "Guardar fotos",
+    "saveLater": "Guardar después",
+    "saveEach": "Tras cada foto",
+    "saveGroup": "Tras cada serie",
+    "saveGuide": "Abre el menú para compartir tras cada foto o al pulsar «Nuevo encuadre» para toda la serie. En iPhone elige «Guardar imagen».",
+    "shareFallback": "No se pudo compartir. Vuelve a compartir las fotos seleccionadas o descárgalas.",
+    "settingWarning": "La opción solo se aplica esta vez."
   },
   "pt": {
     "name": "Português",
@@ -398,7 +440,14 @@ const messages = {
     "all": "Selecionar tudo",
     "none": "Desmarcar tudo",
     "save": "Baixar",
-    "share": "Compartilhar"
+    "share": "Compartilhar",
+    "afterShot": "Salvar fotos",
+    "saveLater": "Salvar depois",
+    "saveEach": "Após cada foto",
+    "saveGroup": "Após cada série",
+    "saveGuide": "Abra o menu de compartilhamento após cada foto ou toque em “Novo quadro” para a série inteira. No iPhone, escolha “Salvar Imagem”.",
+    "shareFallback": "Não foi possível compartilhar. Tente de novo ou baixe as fotos selecionadas.",
+    "settingWarning": "A opção vale apenas desta vez."
   },
   "fr": {
     "name": "Français",
@@ -455,7 +504,14 @@ const messages = {
     "all": "Tout sélectionner",
     "none": "Tout désélectionner",
     "save": "Télécharger",
-    "share": "Partager"
+    "share": "Partager",
+    "afterShot": "Enregistrement",
+    "saveLater": "Enregistrer plus tard",
+    "saveEach": "Après chaque photo",
+    "saveGroup": "Après chaque série",
+    "saveGuide": "Le menu de partage s’ouvre après chaque photo ou en touchant « Nouveau cadrage » pour la série. Sur iPhone, choisissez « Enregistrer l’image ».",
+    "shareFallback": "Partage impossible. Réessayez ou téléchargez les photos sélectionnées.",
+    "settingWarning": "Ce choix ne vaut que pour cette session."
   },
   "de": {
     "name": "Deutsch",
@@ -512,7 +568,14 @@ const messages = {
     "all": "Alle auswählen",
     "none": "Auswahl aufheben",
     "save": "Herunterladen",
-    "share": "Teilen"
+    "share": "Teilen",
+    "afterShot": "Fotos speichern",
+    "saveLater": "Später speichern",
+    "saveEach": "Nach jedem Foto",
+    "saveGroup": "Nach jeder Serie",
+    "saveGuide": "Das Teilen-Menü öffnet sich nach jedem Foto oder für die ganze Serie bei „Neuer Bildausschnitt“. Auf dem iPhone „Bild sichern“ wählen.",
+    "shareFallback": "Teilen nicht möglich. Erneut versuchen oder ausgewählte Fotos herunterladen.",
+    "settingWarning": "Die Auswahl gilt nur für diese Sitzung."
   },
   "it": {
     "name": "Italiano",
@@ -569,7 +632,14 @@ const messages = {
     "all": "Seleziona tutto",
     "none": "Deseleziona tutto",
     "save": "Scarica",
-    "share": "Condividi"
+    "share": "Condividi",
+    "afterShot": "Salvataggio foto",
+    "saveLater": "Salva più tardi",
+    "saveEach": "Dopo ogni scatto",
+    "saveGroup": "Dopo ogni serie",
+    "saveGuide": "Il menu di condivisione si apre dopo ogni scatto o toccando “Nuova inquadratura” per l’intera serie. Su iPhone scegli “Salva immagine”.",
+    "shareFallback": "Condivisione non disponibile. Riprova o scarica le foto selezionate.",
+    "settingWarning": "La scelta vale solo per questa sessione."
   },
   "ru": {
     "name": "Русский",
@@ -626,7 +696,14 @@ const messages = {
     "all": "Выбрать все",
     "none": "Снять выбор",
     "save": "Скачать",
-    "share": "Поделиться"
+    "share": "Поделиться",
+    "afterShot": "Сохранение фото",
+    "saveLater": "Сохранить позже",
+    "saveEach": "После каждого снимка",
+    "saveGroup": "После каждой серии",
+    "saveGuide": "Меню «Поделиться» откроется после каждого снимка или при нажатии «Новый кадр» для всей серии. На iPhone выберите «Сохранить изображение».",
+    "shareFallback": "Не удалось открыть меню. Повторите попытку или скачайте выбранные фото.",
+    "settingWarning": "Настройка действует только в этом сеансе."
   },
   "tr": {
     "name": "Türkçe",
@@ -683,7 +760,14 @@ const messages = {
     "all": "Tümünü seç",
     "none": "Seçimi kaldır",
     "save": "İndir",
-    "share": "Paylaş"
+    "share": "Paylaş",
+    "afterShot": "Fotoğraf kaydı",
+    "saveLater": "Daha sonra kaydet",
+    "saveEach": "Her çekimden sonra",
+    "saveGroup": "Her seriden sonra",
+    "saveGuide": "Paylaşım menüsü her çekimden sonra veya tüm seri için “Yeni kare”ye dokunduğunuzda açılır. iPhone’da “Görüntüyü Kaydet”i seçin.",
+    "shareFallback": "Paylaşım açılamadı. Tekrar deneyin veya seçilen fotoğrafları indirin.",
+    "settingWarning": "Bu tercih yalnızca bu oturumda geçerli."
   },
   "ar": {
     "name": "العربية",
@@ -740,7 +824,14 @@ const messages = {
     "all": "تحديد الكل",
     "none": "إلغاء التحديد",
     "save": "تنزيل",
-    "share": "مشاركة"
+    "share": "مشاركة",
+    "afterShot": "حفظ الصور",
+    "saveLater": "الحفظ لاحقًا",
+    "saveEach": "بعد كل صورة",
+    "saveGroup": "بعد كل مجموعة",
+    "saveGuide": "تفتح قائمة المشاركة بعد كل صورة أو عند الضغط على «إطار جديد» للمجموعة بأكملها. على iPhone اختر «حفظ الصورة».",
+    "shareFallback": "تعذرت المشاركة. حاول مرة أخرى أو نزّل الصور المحددة.",
+    "settingWarning": "يسري هذا الخيار لهذه الجلسة فقط."
   },
   "hi": {
     "name": "हिन्दी",
@@ -797,7 +888,14 @@ const messages = {
     "all": "सभी चुनें",
     "none": "चयन हटाएँ",
     "save": "डाउनलोड",
-    "share": "शेयर"
+    "share": "शेयर",
+    "afterShot": "फ़ोटो सहेजें",
+    "saveLater": "बाद में सहेजें",
+    "saveEach": "हर फ़ोटो के बाद",
+    "saveGroup": "हर समूह के बाद",
+    "saveGuide": "हर फ़ोटो के बाद या पूरे समूह के लिए “नया फ़्रेम” दबाने पर शेयर मेन्यू खुलता है। iPhone पर “इमेज सहेजें” चुनें।",
+    "shareFallback": "शेयर नहीं हो सका। फिर कोशिश करें या चुनी हुई फ़ोटो डाउनलोड करें।",
+    "settingWarning": "यह सेटिंग सिर्फ़ इस बार लागू होगी।"
   },
   "bn": {
     "name": "বাংলা",
@@ -854,7 +952,14 @@ const messages = {
     "all": "সব নির্বাচন",
     "none": "নির্বাচন বাতিল",
     "save": "ডাউনলোড",
-    "share": "শেয়ার"
+    "share": "শেয়ার",
+    "afterShot": "ছবি সংরক্ষণ",
+    "saveLater": "পরে রাখুন",
+    "saveEach": "প্রতি ছবির পরে",
+    "saveGroup": "প্রতি সেটের পরে",
+    "saveGuide": "প্রতি ছবির পরে বা পুরো সেটের জন্য “নতুন ফ্রেম” চাপলে শেয়ার মেনু খুলবে। iPhone-এ “ছবি সংরক্ষণ” বেছে নিন।",
+    "shareFallback": "শেয়ার করা যায়নি। আবার চেষ্টা করুন বা নির্বাচিত ছবি ডাউনলোড করুন।",
+    "settingWarning": "এই পছন্দ শুধু এবার প্রযোজ্য।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -911,7 +1016,14 @@ const messages = {
     "all": "Pilih semua",
     "none": "Batalkan pilihan",
     "save": "Unduh",
-    "share": "Bagikan"
+    "share": "Bagikan",
+    "afterShot": "Simpan foto",
+    "saveLater": "Simpan nanti",
+    "saveEach": "Setelah setiap foto",
+    "saveGroup": "Setelah setiap seri",
+    "saveGuide": "Menu berbagi terbuka setelah setiap foto atau saat mengetuk “Bingkai baru” untuk satu seri. Di iPhone, pilih “Simpan Gambar”.",
+    "shareFallback": "Tidak dapat berbagi. Coba lagi atau unduh foto yang dipilih.",
+    "settingWarning": "Pilihan hanya berlaku untuk sesi ini."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -968,7 +1080,14 @@ const messages = {
     "all": "Chọn tất cả",
     "none": "Bỏ chọn",
     "save": "Tải xuống",
-    "share": "Chia sẻ"
+    "share": "Chia sẻ",
+    "afterShot": "Lưu ảnh",
+    "saveLater": "Lưu sau",
+    "saveEach": "Sau mỗi ảnh",
+    "saveGroup": "Sau mỗi nhóm",
+    "saveGuide": "Mở menu chia sẻ sau mỗi ảnh hoặc nhấn “Khung mới” để chia sẻ cả nhóm. Trên iPhone, chọn “Lưu hình ảnh”.",
+    "shareFallback": "Không thể chia sẻ. Hãy thử lại hoặc tải ảnh đã chọn xuống.",
+    "settingWarning": "Lựa chọn chỉ có hiệu lực lần này."
   },
   "th": {
     "name": "ไทย",
@@ -1025,7 +1144,14 @@ const messages = {
     "all": "เลือกทั้งหมด",
     "none": "ยกเลิกการเลือก",
     "save": "ดาวน์โหลด",
-    "share": "แชร์"
+    "share": "แชร์",
+    "afterShot": "การบันทึกภาพ",
+    "saveLater": "บันทึกภายหลัง",
+    "saveEach": "หลังถ่ายแต่ละภาพ",
+    "saveGroup": "หลังถ่ายแต่ละชุด",
+    "saveGuide": "เมนูแชร์จะเปิดหลังถ่ายแต่ละภาพ หรือเมื่อแตะ “จัดเฟรมใหม่” เพื่อแชร์ทั้งชุด บน iPhone ให้เลือก “บันทึกภาพ”",
+    "shareFallback": "เปิดการแชร์ไม่ได้ ลองอีกครั้งหรือดาวน์โหลดภาพที่เลือก",
+    "settingWarning": "ใช้การตั้งค่านี้ได้เฉพาะครั้งนี้"
   }
 };
 

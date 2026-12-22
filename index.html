@@ -83,6 +83,14 @@
       <h3 data-text="prefs">Preferences</h3>
       <label for="opacity"><span data-text="opacity">Overlay opacity</span><output id="percent" dir="ltr">30%</output></label>
       <input type="range" min="5" max="90" value="30" step="5" id="opacity" dir="ltr">
+      <fieldset id="saveMode" aria-describedby="saveGuide">
+        <legend data-text="afterShot">Saving photos</legend>
+        <label><input type="radio" name="saveMode" value="later" checked><span data-text="saveLater">Save later</span></label>
+        <label><input type="radio" name="saveMode" value="each"><span data-text="saveEach">After each shot</span></label>
+        <label><input type="radio" name="saveMode" value="group"><span data-text="saveGroup">After each set</span></label>
+      </fieldset>
+      <p id="saveGuide" data-text="saveGuide"></p>
+      <p id="settingWarning" data-text="settingWarning" role="status" hidden></p>
     </section>
     <p><strong data-text="shoot"></strong> · <span data-text="how"></span></p>
     <p><strong data-text="reset"></strong> · <span data-text="keep"></span></p>

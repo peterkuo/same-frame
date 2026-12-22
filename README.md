@@ -12,6 +12,8 @@ The JPEG comes from the complete frame displayed on the canvas, without the guid
 
 ## Photos and privacy
 
+Choose **? → Preferences → Saving photos**. The default, **Save later**, keeps the camera ready without opening a menu. **After each shot** opens the system share sheet with the latest JPEG. **After each set** opens it when you tap **New frame**, with the remaining photos from the current composition. On iPhone, tap **Save Image** in the share sheet to add photos to Photos. Cancelling keeps the pictures in the app. If sharing cannot open, the app selects those pictures for another attempt or a download.
+
 Tap the thumbnail to review photos. Tap to enlarge, check the photos you want and choose **Download** (JPEG or a ZIP of multiple JPEGs) or **Share** when file sharing is available. Sharing does not prove that a copy was saved. Check the destination before deleting anything.
 
 Photos are kept in this browser’s IndexedDB, not automatically added to the system photo library. Anyone with access to this browser profile may be able to see them. Clearing site data, storage pressure or private browsing can remove them. If storage fails, download before leaving the page. Pictures are not uploaded by the app or embedded in its offline download. Camera and storage access from a local file depend on the browser. The installed app and browser may use separate storage.
@@ -30,7 +32,7 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Manual language and opacity preferences are stored locally.
+Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. The browser stores your language, opacity and saving preferences locally when available.
 
 ## Version history
 

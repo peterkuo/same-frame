@@ -5,6 +5,9 @@ const language = el('language'), sensor = el('sensor'), live = el('live'), ghost
 const frame = el('frame'), stage = el('stage'), shutter = el('shutter'), album = el('album');
 const context = live.getContext('2d', {alpha:false});
 const storageKey = 'same-frame.language';
+const modeKey = 'same-frame.saveMode';
+const modes = [...el('saveMode').querySelectorAll('input')];
+let saveMode = 'later';
 const url = new URL(location.href);
 const fromDirectory = url.searchParams.get('from') === 'webApps';
 if (fromDirectory && url.protocol !== 'file:') {
@@ -17,7 +20,17 @@ try {
   choice ||= matchLanguage(localStorage.getItem(storageKey));
   const value = Number(localStorage.getItem('same-frame.opacity'));
   if (value >= 5 && value <= 90) el('opacity').value = value;
+  const savedMode = localStorage.getItem(modeKey);
+  if (modes.some(input=>input.value === savedMode)) saveMode = savedMode;
 } catch {}
+for (const input of modes) input.checked = input.value === saveMode;
+el('saveMode').onchange = event=>{
+  saveMode = event.target.value;
+  try {
+    localStorage.setItem(modeKey,saveMode);
+    el('settingWarning').hidden = true;
+  } catch { el('settingWarning').hidden = false; }
+};
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, t] of Object.entries(messages)) language.add(new Option(t.name,code));
@@ -97,6 +110,7 @@ function render() {
   el('advice').textContent = status === 'starting' ? t.allow : status === 'insecure' ? 'HTTPS' : t.check;
   el('retry').hidden = status === 'starting' || status === 'insecure';
   shutter.disabled = busy || !ready || mismatch;
+  el('help').disabled = busy;
   shutter.classList.toggle('busy',busy);
   el('reset').disabled = !reference || busy;
   el('roll').disabled = !photos.length || busy;
@@ -197,11 +211,21 @@ function unpeek(e) {
 frame.onlostpointercapture = frame.onpointercancel = frame.onpointerup = unpeek;
 frame.oncontextmenu = e=>e.preventDefault();
 window.addEventListener('blur',unpeek);
-el('reset').onclick = () => {
+function clearGuide() {
   reference = null;
   ghost.removeAttribute('src');
   unpeek();
+}
+el('reset').onclick = async () => {
+  if (!reference || busy) return;
+  const group = saveMode === 'group' ? photos.filter(p=>reference.shots.has(p.id)) : [];
+  clearGuide();
   notify('keep');
+  if (!group.length) return;
+  busy = true;
+  render();
+  try { await promptSave(group); }
+  finally { busy = false; render(); }
 };
 document.addEventListener('keydown',e=>{
   if (e.code==='Space' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey &&
@@ -254,12 +278,19 @@ async function restore() {
 function jpeg(canvas) {
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(Error('Encoding failed')),'image/jpeg',.98));
 }
+async function persist(photo) {
+  try { await transaction('readwrite',store=>store.add(photo)); }
+  catch { photo.memory = true; }
+  showLast();
+  notify(temporary ? 'volatile' : reference.shots.size === 1 ? 'align' : 'saved');
+}
 shutter.onclick = async () => {
   if (busy || !ready || !compatible() || live.width !== sensor.videoWidth ||
       live.height !== sensor.videoHeight || sensor.paused || stream.getVideoTracks()[0].muted) return;
   busy = true;
   render();
   try {
+    const epoch = generation;
     const {width,height} = live;
     const id = Date.now()+'-'+Math.random().toString(36).slice(2,8);
     const thumb = document.createElement('canvas');
@@ -273,22 +304,41 @@ shutter.onclick = async () => {
     const photo = {id,width,height,blob:await image,thumb:thumb.toDataURL('image/jpeg',.83)};
     photos.push(photo);
     if (!reference) {
-      reference = {id,width,height};
+      reference = {id,width,height,shots:new Set()};
       const path = URL.createObjectURL(photo.blob);
       ghost.onload = ghost.onerror = ()=>URL.revokeObjectURL(path);
       ghost.setAttribute('src',path);
     }
-    try { await transaction('readwrite',store=>store.add(photo)); }
-    catch { photo.memory = true; }
-    showLast();
-    if (photos.length > 1 && !temporary) notify('saved');
-    else notify(temporary?'volatile':'align');
+    reference.shots.add(id);
+    // Start the write, but don't wait for IndexedDB before using the shutter gesture.
+    const writing = persist(photo);
+    if (saveMode === 'each' && epoch === generation && !document.hidden) {
+      await Promise.all([writing,promptSave([photo],writing)]);
+    } else await writing;
   } catch { notify('failed'); }
   finally { busy = false; render(); }
 };
 
 function fileOf(photo) {
   return new File([photo.blob],'same-frame-'+photo.id+'.jpg',{type:'image/jpeg'});
+}
+function supportsFiles(files) {
+  try { return !!navigator.share && !!navigator.canShare?.({files}); }
+  catch { return false; }
+}
+async function promptSave(shots,writing) {
+  try {
+    const files = shots.map(fileOf);
+    if (supportsFiles(files)) {
+      await navigator.share({files});
+      return; // The OS does not report whether the user saved a copy.
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+  }
+  // Permission expired or this browser cannot share these files. Keep the selection.
+  await writing;
+  openAlbum(shots,t.shareFallback);
 }
 const chosen = ()=>photos.filter(p=>selected.has(p.id));
 function controls() {
@@ -297,9 +347,7 @@ function controls() {
   for (const key of ['save','remove','share']) el(key).disabled = !selected.size || exporting;
   el('all').disabled = exporting;
   el('save').textContent = t.save+(selected.size > 1 ? ' · ZIP' : '');
-  try {
-    el('share').hidden = !navigator.share || !navigator.canShare || (selected.size > 0 && !navigator.canShare({files:chosen().map(fileOf)}));
-  } catch { el('share').hidden = true; }
+  el('share').hidden = selected.size ? !supportsFiles(chosen().map(fileOf)) : !navigator.share || !navigator.canShare;
 }
 function tiles() {
   el('photos').replaceChildren();
@@ -335,14 +383,15 @@ el('viewer').onclose = ()=>{
   URL.revokeObjectURL(el('full').src);
   el('full').removeAttribute('src');
 };
-el('roll').onclick = ()=>{
+function openAlbum(shots,notice='') {
   selected.clear();
-  if (photos.length) selected.add(photos.at(-1).id);
-  el('notice').textContent = '';
+  for (const photo of shots) selected.add(photo.id);
+  el('notice').textContent = notice;
   tiles();
   album.showModal();
   album.scrollTop = 0;
-};
+}
+el('roll').onclick = ()=>openAlbum(photos.slice(-1));
 el('all').onclick = ()=>{
   if (selected.size === photos.length) selected.clear();
   else for (const p of photos) selected.add(p.id);
@@ -358,7 +407,7 @@ el('remove').onclick = async ()=>{
     });
     for (const photo of deleting) {
       photos.splice(photos.indexOf(photo),1);
-      if (photo.id === reference?.id) el('reset').click();
+      if (photo.id === reference?.id) clearGuide();
     }
     selected.clear();
     showLast();

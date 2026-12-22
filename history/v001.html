@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#111315">
+  <meta name="description" content="Take turns behind the camera. Match your first shot with a translucent guide. Photos stay on your device.">
+  <meta name="apple-mobile-web-app-title" content="Same Frame">
+  <title>Same Frame</title>
+  <meta name="robots" content="noindex">
+  <style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#f6f6f2;background:#111315;color-scheme:dark;--accent:#a7e1cb;--top-gap:18px;--ring:#494d50}
+body,h2,h3,p{margin:0}
+button,select,input,a,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.lang{display:inline-grid;place-items:center;min-height:44px;min-width:44px;background:none;border:0;border-radius:50%;padding:0}
+button:disabled{opacity:.36;cursor:default}
+button:active:not(:disabled){background:#ffffff14}
+:focus-visible,.lang:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+[hidden],#update[hidden]{display:none!important}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);padding:calc(env(safe-area-inset-top, 0px) + var(--top-gap)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(#181a1c,#101214 32%,#141618);min-height:270px}
+header,.brand,.tools,form,.bar,.pref label{display:flex;align-items:center}
+header{padding:0 clamp(8px,4vw,36px) 12px;gap:6px;max-width:1100px;width:100%;margin:auto}
+.brand{gap:8px;min-width:0;font-size:clamp(16px,4.5vw,20px);line-height:1.1;letter-spacing:.01em;overflow-wrap:anywhere}
+.brand svg{color:var(--accent);width:27px;height:27px;flex-shrink:0}
+header small{color:#afb4b7;font:11px/1.25 system-ui;white-space:nowrap;margin-inline:4px auto}
+.lang{position:relative}
+.lang svg{width:21px}
+select{position:absolute;inset:0;width:100%;opacity:0}
+#help{font-size:19px;font-weight:600;position:relative}
+#help:after{position:absolute;content:"";width:21px;height:21px;border:1.7px solid;border-radius:50%}
+#sensor{position:absolute;inset:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#stage{background:#050606;display:grid;place-items:center;overflow:hidden;position:relative}
+#frame,#standby{position:absolute;inset:0;margin:auto}
+#frame{outline:1px solid #ffffff38;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
+#live,#ghost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain}
+#frame.peek #ghost{visibility:hidden}
+#frame.flash:after{content:"";position:absolute;inset:0;animation:flash .24s ease-out}
+@keyframes flash{from{background:#fff5}to{background:transparent}}
+#standby{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:18px;overflow:auto;background:radial-gradient(ellipse at center,#1a2222,#090b0d 76%)}
+.lens{color:var(--accent);display:grid;place-items:center;margin-bottom:9px;width:78px;height:64px;position:relative;background:linear-gradient(currentColor,currentColor) top left,linear-gradient(currentColor,currentColor) bottom right;background-size:14px 2px;background-repeat:no-repeat}
+.lens:before,.lens:after{content:"";position:absolute;inset:0;border:solid;border-width:0 2px;border-color:currentColor;clip-path:polygon(0 0,100% 0,100% 22%,0 22%,0 78%,100% 78%,100% 100%,0 100%)}
+.lens:after{transform:scaleX(-1);background:inherit}
+.lens svg{width:40px;height:40px;stroke-width:1.3}
+#reason{font-size:1.16rem}
+#standby p{color:#b8c1c1;max-width:32ch;font-size:.94rem}
+#retry,#share{background:var(--accent);color:#102621;font-weight:650;border-radius:25px;padding:9px 22px;margin-top:6px}
+.deck{display:grid;justify-items:center;padding:0 12px clamp(18px,4vh,46px)}
+#hint{margin:auto;padding:6px 10px;font-size:14px;line-height:1.25;min-height:calc(2.5em + 12px);color:#c8cece;max-width:46ch;display:grid;place-items:center;text-align:center;text-wrap:balance}
+.keys{display:flex;justify-content:space-between;align-items:center;width:min(100%,360px);padding:0 12px}
+#roll,#reset{height:54px;width:54px;color:#eee;background:#25282a;border:1px solid #393d40}
+#roll{border-radius:14px;position:relative}
+#last{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#090909;border-radius:inherit}
+#total{position:absolute;inset:auto -6px -5px auto;min-width:22px;padding:1px 5px;font:600 12px/18px system-ui;background:var(--accent);border-radius:20px;color:#102621}
+#shutter{width:clamp(70px,10vh,86px);aspect-ratio:1;border:3px solid #fff;box-shadow:0 3px 10px #0005;touch-action:manipulation}
+#shutter:before{content:"";width:calc(100% - 8px);aspect-ratio:1;border-radius:50%;background:#f9f9f7;transition:transform .08s}
+#shutter:active:before{transform:scale(.86)}
+#shutter.busy{opacity:.86}
+dialog{background:#1c1f21;color:inherit;width:min(92vw,500px);max-height:88dvh;border:1px solid #383c40;border-radius:22px;padding:0 22px 20px;overscroll-behavior:contain;overflow-wrap:anywhere}
+dialog::backdrop{background:#000a}
+form{position:sticky;top:0;z-index:2;justify-content:space-between;background:inherit;padding:12px 0;border-bottom:1px solid var(--ring)}
+form button{font-size:26px;margin-inline-end:-8px}
+h2{font-size:1.25rem}
+h3,footer,details,#offline,#update,.pref{margin-top:20px}
+p,pre{font-size:.94rem;line-height:1.6;color:#ced2d3;margin-top:12px;white-space:pre-wrap}
+p strong,h3{color:white}
+a,summary,#all{color:var(--accent)}
+a,summary,#update,#allVersions{display:block;padding:10px 0}
+#update,#allVersions,#offline{background:#303639;border-radius:12px;padding:12px;width:100%;text-align:center}
+#offline small{white-space:nowrap}
+.pref{padding:14px 16px;background:#272b2e;border-radius:15px}
+.pref h3{margin:0 0 10px;font-size:1rem}
+.pref label,.bar{justify-content:space-between;gap:12px}
+#percent{color:var(--accent)}
+#opacity{width:100%;margin:0;accent-color:var(--accent);min-height:38px}
+footer{border-top:1px solid var(--ring);font-size:.9rem}
+ul{padding:0;list-style:none}
+li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+time{display:block;font-size:12px}
+#album{width:min(94vw,720px);padding-bottom:0}
+#photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(110px,40%),1fr));gap:8px;padding:6px 0 16px}
+.tile{position:relative}
+.tile button{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#090909;overflow:hidden}
+.tile img{display:block;width:100%;height:100%;object-fit:contain}
+.tile label{position:absolute;right:0;top:0;padding:8px;display:grid;background:radial-gradient(#0009,transparent 72%)}
+.tile input{width:24px;height:24px;accent-color:var(--accent)}
+#actions{display:flex;gap:8px;align-items:center;justify-content:end;position:sticky;bottom:0;flex-wrap:wrap;background:#1c1f21;padding:10px 0 16px;border-top:1px solid var(--ring)}
+#actions button{margin-top:0}
+#notice:not(:empty){width:100%}
+#remove{margin-inline-end:auto;color:#ffb5a9}
+#save{border-radius:24px;padding:8px 14px;background:#343a3c}
+#viewer{width:min(96vw,1100px);background:#101112;padding:0 12px 12px}
+#full{display:block;max-width:100%;max-height:70dvh;object-fit:contain;margin:auto}
+@media(pointer:coarse),(max-width:760px){:root{--top-gap:40px}}
+@media(max-height:680px){:root{--top-gap:28px}.deck{padding:0 10px 12px}#hint{padding:2px 8px;min-height:calc(2.5em + 4px)}header{padding-bottom:5px}}
+@media(max-width:380px){header{gap:0}.brand{gap:4px}.brand svg{width:22px}header small{font-size:10px;white-space:nowrap;max-width:none}}
+@media(orientation:landscape) and (min-aspect-ratio:6/5){
+ main{direction:ltr;grid-template-columns:auto auto minmax(0,1fr) clamp(115px,15vw,170px);grid-template-rows:auto minmax(0,1fr);padding-top:calc(env(safe-area-inset-top, 0px) + 6px)}
+ header{display:contents}
+ .brand{margin-inline:14px 6px;max-width:25vw;font-size:16px}
+ header small{margin-inline:0;align-self:center;max-width:none;white-space:nowrap}
+ .tools{grid-area:1/4;justify-content:center}
+ [dir=rtl] .brand,[dir=rtl] #standby{direction:rtl}
+ #hint{grid-area:1/3;font-size:13px;min-height:50px;padding:2px 6px}
+ #stage{grid-area:2/1/3/4}
+ .deck{grid-area:2/4;display:flex;align-items:center;justify-content:center;padding:0}
+ .keys{flex-direction:column-reverse;height:min(94%,420px);padding:0}
+}
+@media(max-height:450px){.lens{display:none}#standby{gap:4px;padding:8px;justify-content:safe center}#standby p{margin-top:0}#roll,#reset{width:46px;height:46px}#shutter{width:62px}}
+@media(prefers-reduced-motion:reduce){#frame.flash:after{animation:none}#shutter:before{transition:none}}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="3"/><path d="M7 7V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-1"/><circle cx="10" cy="14" r="3"/></svg><strong data-text="title">Same Frame</strong></div>
+      <small dir="ltr"><span id="version"></span> by TaiOne</small>
+      <div class="tools"><label class="lang"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select id="language" aria-label="Language"></select></label>
+      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button></div>
+    </header>
+    <section id="stage">
+      <video id="sensor" autoplay muted playsinline aria-hidden="true"></video>
+      <div id="frame" hidden>
+        <canvas id="live"></canvas>
+        <img id="ghost" alt="" draggable="false" hidden>
+      </div>
+      <div id="standby">
+        <div class="lens"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 6 1.5-2h5L16 6"/><circle cx="12" cy="13" r="4"/><path d="M17.5 9h.1"/></svg></div>
+        <strong id="reason" role="status"></strong>
+        <p id="advice"></p>
+        <button id="retry" data-text="retry" hidden>Try again</button>
+      </div>
+    </section>
+    <div id="hint" role="status" dir="auto"></div>
+    <div class="deck" dir="ltr">
+      <div class="keys">
+        <button id="roll" aria-haspopup="dialog" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
+          <img id="last" alt="" hidden><b id="total" hidden></b>
+        </button>
+        <button id="shutter" disabled></button>
+        <button id="reset" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></svg></button>
+      </div>
+    </div>
+  </main>
+  <dialog id="info" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <section class="pref">
+      <h3 data-text="prefs">Preferences</h3>
+      <label for="opacity"><span data-text="opacity">Overlay opacity</span><output id="percent" dir="ltr">30%</output></label>
+      <input type="range" min="5" max="90" value="30" step="5" id="opacity" dir="ltr">
+    </section>
+    <p><strong data-text="shoot"></strong> · <span data-text="how"></span></p>
+    <p><strong data-text="reset"></strong> · <span data-text="keep"></span></p>
+    <p><strong data-text="album"></strong> · <span data-text="privacy"></span></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a id="moreApps" target="_blank" rel="noopener noreferrer" data-text="more"></a>
+    </footer>
+  </dialog>
+  <dialog id="album" aria-labelledby="albumTitle">
+    <form method="dialog"><h2 id="albumTitle" data-text="album"></h2><button id="back">×</button></form>
+    <p data-text="privacy"></p>
+    <div class="bar"><button id="all"></button><span id="selected" dir="ltr"></span></div>
+    <div id="photos"></div>
+    <div id="actions">
+      <span id="notice" role="status"></span>
+      <button id="remove"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+      <button id="save" data-text="save"></button>
+      <button id="share" data-text="share"></button>
+    </div>
+  </dialog>
+  <dialog id="viewer"><form method="dialog"><bdi id="size"></bdi><button id="exit">×</button></form><img id="full" alt=""></dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "title": "Same Frame",
+    "prefs": "Preferences",
+    "opacity": "Overlay opacity",
+    "shoot": "Take photo",
+    "how": "Take the first shot, then switch places. Match the background and shoot again. Hold the preview to hide the guide. Only the live image is saved.",
+    "reset": "New frame",
+    "keep": "Remove the guide and keep all shots.",
+    "album": "Photos",
+    "privacy": "Stored in this browser only. Clearing site data can erase them. Select photos and download or share to keep copies.",
+    "more": "More apps by TaiOne ↗",
+    "starting": "Opening camera…",
+    "allow": "Allow camera access. Photos stay on your device.",
+    "unavailable": "Camera unavailable",
+    "denied": "Camera access denied",
+    "insecure": "Open this page over HTTPS",
+    "check": "Check camera access and close other camera apps.",
+    "retry": "Try again",
+    "rotate": "Return to the original orientation or start a new frame.",
+    "align": "Match the background and shoot again",
+    "saved": "Saved in this browser",
+    "volatile": "Temporary only. Download before leaving.",
+    "failed": "Something went wrong. Try again.",
+    "remove": "Delete",
+    "confirm": "Delete selected photos from this browser?",
+    "all": "Select all",
+    "none": "Deselect all",
+    "save": "Download",
+    "share": "Share"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "title": "換你拍",
+    "prefs": "偏好設定",
+    "opacity": "參考圖不透明度",
+    "shoot": "拍照",
+    "how": "先拍一張，再交換位置。對準背景後按快門，可連拍多張。按住取景畫面暫時隱藏疊圖，照片只會留下鏡頭畫面。",
+    "reset": "重新構圖",
+    "keep": "移除疊圖，保留所有照片。",
+    "album": "照片",
+    "privacy": "照片只暫存在這個瀏覽器，清除網站資料可能會遺失。請勾選照片後下載或分享，另存一份。",
+    "more": "更多 TaiOne 小工具（另開分頁）↗",
+    "starting": "正在開啟相機…",
+    "allow": "請允許使用相機，照片會留在你的裝置上。",
+    "unavailable": "無法使用相機",
+    "denied": "未允許使用相機",
+    "insecure": "請用 HTTPS 開啟此頁",
+    "check": "請檢查相機權限，並關閉其他正在使用相機的程式。",
+    "retry": "再試一次",
+    "rotate": "請轉回原來的方向，或重新構圖",
+    "align": "對準背景，再拍一張",
+    "saved": "已暫存在此瀏覽器",
+    "volatile": "僅暫存於此頁，離開前請下載",
+    "failed": "操作失敗，請再試一次",
+    "remove": "刪除",
+    "confirm": "確定從此瀏覽器刪除勾選的照片嗎？",
+    "all": "全選",
+    "none": "取消全選",
+    "save": "下載",
+    "share": "分享"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "title": "换你拍",
+    "prefs": "偏好设置",
+    "opacity": "叠图不透明度",
+    "shoot": "拍照",
+    "how": "先拍一张，再交换位置。对准背景后按快门，可连续拍摄。按住画面暂时隐藏叠图，照片只保留镜头画面。",
+    "reset": "重新构图",
+    "keep": "移除叠图，保留所有照片。",
+    "album": "照片",
+    "privacy": "照片仅暂存在此浏览器，清除网站数据可能会丢失。请勾选后下载或分享，另存一份。",
+    "more": "更多 TaiOne 工具（新标签页）↗",
+    "starting": "正在打开相机…",
+    "allow": "请允许使用相机，照片留在你的设备上。",
+    "unavailable": "相机不可用",
+    "denied": "相机权限被拒绝",
+    "insecure": "请通过 HTTPS 打开",
+    "check": "检查相机权限并关闭其他正在使用相机的应用。",
+    "retry": "重试",
+    "rotate": "请转回原来的方向或重新构图",
+    "align": "对准背景，再拍一张",
+    "saved": "已暂存在此浏览器",
+    "volatile": "仅此页暂存，离开前请下载",
+    "failed": "操作失败，请重试",
+    "remove": "删除",
+    "confirm": "从此浏览器删除所选的照片吗？",
+    "all": "全选",
+    "none": "取消全选",
+    "save": "下载",
+    "share": "分享"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "title": "交代カメラ",
+    "prefs": "設定",
+    "opacity": "重ねる写真の濃さ",
+    "shoot": "撮影",
+    "how": "1 枚撮ったら交代し、背景を合わせて撮影します。画面を押している間はガイドが消えます。ガイドは写りません。",
+    "reset": "構図をリセット",
+    "keep": "写真を残してガイドを解除します。",
+    "album": "写真",
+    "privacy": "このブラウザだけに保存します。サイトデータを消すと失われるため、選択してダウンロードまたは共有してください。",
+    "more": "TaiOne の他のアプリ（新しいタブ）↗",
+    "starting": "カメラを起動中…",
+    "allow": "カメラを許可してください。写真は端末内に残ります。",
+    "unavailable": "カメラを使用できません",
+    "denied": "カメラが許可されていません",
+    "insecure": "HTTPS で開いてください",
+    "check": "カメラの権限を確認し、他のカメラアプリを閉じてください。",
+    "retry": "再試行",
+    "rotate": "元の向きに戻すか構図をリセットしてください",
+    "align": "背景を合わせてもう一枚",
+    "saved": "ブラウザに一時保存しました",
+    "volatile": "このページのみ。閉じる前にダウンロードしてください",
+    "failed": "失敗しました。再試行してください",
+    "remove": "削除",
+    "confirm": "選択した写真をこのブラウザから削除しますか？",
+    "all": "すべて選択",
+    "none": "選択解除",
+    "save": "ダウンロード",
+    "share": "共有"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "title": "교대 카메라",
+    "prefs": "환경 설정",
+    "opacity": "겹친 사진 불투명도",
+    "shoot": "사진 촬영",
+    "how": "한 장 찍고 자리를 바꿔 배경을 맞춰 다시 찍으세요. 화면을 누르고 있으면 안내 사진이 숨겨지며 결과물에는 나오지 않습니다.",
+    "reset": "새 구도",
+    "keep": "사진을 유지하고 안내 사진을 숨깁니다.",
+    "album": "사진",
+    "privacy": "이 브라우저에만 저장됩니다. 사이트 데이터를 지우면 사라질 수 있으니 선택하여 다운로드하거나 공유하세요.",
+    "more": "TaiOne 도구 더 보기 (새 탭) ↗",
+    "starting": "카메라 여는 중…",
+    "allow": "카메라를 허용하세요. 사진은 기기에 남습니다.",
+    "unavailable": "카메라 사용 불가",
+    "denied": "카메라 권한 거부됨",
+    "insecure": "HTTPS로 열어 주세요",
+    "check": "카메라 권한을 확인하고 다른 카메라 앱을 닫으세요.",
+    "retry": "재시도",
+    "rotate": "원래 방향으로 돌리거나 구도를 초기화하세요",
+    "align": "배경을 맞추고 한 장 더 찍으세요",
+    "saved": "브라우저에 임시 저장됨",
+    "volatile": "이 페이지에만 저장됨. 나가기 전에 다운로드하세요",
+    "failed": "실패했습니다. 다시 시도하세요",
+    "remove": "삭제",
+    "confirm": "선택한 사진을 이 브라우저에서 삭제할까요?",
+    "all": "전체 선택",
+    "none": "선택 해제",
+    "save": "다운로드",
+    "share": "공유"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "title": "Mismo encuadre",
+    "prefs": "Preferencias",
+    "opacity": "Opacidad de la guía",
+    "shoot": "Hacer foto",
+    "how": "Haz una foto, cambia de lugar y alinea el fondo. Mantén pulsada la vista para ocultar la guía. La guía no aparece en la foto.",
+    "reset": "Nuevo encuadre",
+    "keep": "Quita la guía y conserva las fotos.",
+    "album": "Fotos",
+    "privacy": "Solo en este navegador. Borrar datos del sitio puede eliminarlas. Selecciona y descarga o comparte las fotos para conservarlas.",
+    "more": "Más apps de TaiOne (otra pestaña) ↗",
+    "starting": "Abriendo cámara…",
+    "allow": "Permite el acceso. Tus fotos se quedan en el dispositivo.",
+    "unavailable": "Cámara no disponible",
+    "denied": "Acceso denegado",
+    "insecure": "Abre la página por HTTPS",
+    "check": "Comprueba los permisos y cierra otras apps de cámara.",
+    "retry": "Reintentar",
+    "rotate": "Vuelve a la orientación anterior o inicia otro encuadre",
+    "align": "Alinea el fondo y vuelve a disparar",
+    "saved": "Guardada en este navegador",
+    "volatile": "Solo en esta página. Descarga antes de salir.",
+    "failed": "Error. Inténtalo de nuevo.",
+    "remove": "Eliminar",
+    "confirm": "¿Eliminar las fotos seleccionadas de este navegador?",
+    "all": "Seleccionar todo",
+    "none": "Desmarcar todo",
+    "save": "Descargar",
+    "share": "Compartir"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "title": "Mesmo quadro",
+    "prefs": "Preferências",
+    "opacity": "Opacidade da guia",
+    "shoot": "Tirar foto",
+    "how": "Tire uma foto e troque de lugar. Alinhe o fundo e fotografe. Mantenha a tela pressionada para ocultar a guia. Ela não aparece na foto.",
+    "reset": "Novo quadro",
+    "keep": "Remove a guia e mantém as fotos.",
+    "album": "Fotos",
+    "privacy": "Só neste navegador. Limpar os dados do site pode apagar as fotos. Selecione e baixe ou compartilhe para guardar uma cópia.",
+    "more": "Mais apps de TaiOne (nova aba) ↗",
+    "starting": "Abrindo câmera…",
+    "allow": "Permita a câmera. As fotos ficam no dispositivo.",
+    "unavailable": "Câmera indisponível",
+    "denied": "Acesso negado",
+    "insecure": "Abra a página via HTTPS",
+    "check": "Confira as permissões e feche outros apps de câmera.",
+    "retry": "Tentar de novo",
+    "rotate": "Volte à orientação original ou inicie outro quadro",
+    "align": "Alinhe o fundo e tire outra foto",
+    "saved": "Salva neste navegador",
+    "volatile": "Só nesta página. Baixe antes de sair.",
+    "failed": "Falha. Tente de novo.",
+    "remove": "Excluir",
+    "confirm": "Excluir as fotos selecionadas deste navegador?",
+    "all": "Selecionar tudo",
+    "none": "Desmarcar tudo",
+    "save": "Baixar",
+    "share": "Compartilhar"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "title": "Même cadrage",
+    "prefs": "Préférences",
+    "opacity": "Opacité du guide",
+    "shoot": "Prendre une photo",
+    "how": "Prenez une photo, changez de place et alignez le fond. Maintenez le doigt sur l’image pour masquer le guide. Il ne figure pas sur la photo.",
+    "reset": "Nouveau cadrage",
+    "keep": "Retire le guide et garde les photos.",
+    "album": "Photos",
+    "privacy": "Dans ce navigateur uniquement. Effacer les données du site peut les supprimer. Sélectionnez les photos et téléchargez-les ou partagez-les.",
+    "more": "Autres applis de TaiOne (nouvel onglet) ↗",
+    "starting": "Ouverture de la caméra…",
+    "allow": "Autorisez la caméra. Les photos restent sur votre appareil.",
+    "unavailable": "Caméra indisponible",
+    "denied": "Accès refusé",
+    "insecure": "Ouvrez la page en HTTPS",
+    "check": "Vérifiez les autorisations et fermez les autres applis photo.",
+    "retry": "Réessayer",
+    "rotate": "Revenez à l’orientation initiale ou recadrez",
+    "align": "Alignez le fond et reprenez une photo",
+    "saved": "Enregistrée dans ce navigateur",
+    "volatile": "Sur cette page uniquement. Téléchargez avant de partir.",
+    "failed": "Échec. Réessayez.",
+    "remove": "Supprimer",
+    "confirm": "Supprimer les photos choisies de ce navigateur ?",
+    "all": "Tout sélectionner",
+    "none": "Tout désélectionner",
+    "save": "Télécharger",
+    "share": "Partager"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "title": "Gleicher Bildausschnitt",
+    "prefs": "Einstellungen",
+    "opacity": "Deckkraft der Vorlage",
+    "shoot": "Foto aufnehmen",
+    "how": "Foto machen, Plätze tauschen und den Hintergrund ausrichten. Zum Ausblenden der Vorlage das Bild gedrückt halten. Die Vorlage ist nicht im Foto.",
+    "reset": "Neuer Bildausschnitt",
+    "keep": "Entfernt die Vorlage und behält alle Fotos.",
+    "album": "Fotos",
+    "privacy": "Nur in diesem Browser. Beim Löschen der Websitedaten gehen Fotos verloren. Zum Sichern auswählen und herunterladen oder teilen.",
+    "more": "Weitere Apps von TaiOne (neuer Tab) ↗",
+    "starting": "Kamera startet…",
+    "allow": "Kamera erlauben. Fotos bleiben auf dem Gerät.",
+    "unavailable": "Kamera nicht verfügbar",
+    "denied": "Zugriff verweigert",
+    "insecure": "Seite über HTTPS öffnen",
+    "check": "Kamerazugriff prüfen und andere Kamera-Apps schließen.",
+    "retry": "Erneut versuchen",
+    "rotate": "Zurückdrehen oder neuen Bildausschnitt wählen",
+    "align": "Hintergrund ausrichten und erneut auslösen",
+    "saved": "Im Browser gespeichert",
+    "volatile": "Nur auf dieser Seite. Vor dem Verlassen herunterladen.",
+    "failed": "Fehler. Erneut versuchen.",
+    "remove": "Löschen",
+    "confirm": "Ausgewählte Fotos aus diesem Browser löschen?",
+    "all": "Alle auswählen",
+    "none": "Auswahl aufheben",
+    "save": "Herunterladen",
+    "share": "Teilen"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "title": "Stessa inquadratura",
+    "prefs": "Preferenze",
+    "opacity": "Opacità della guida",
+    "shoot": "Scatta",
+    "how": "Scatta una foto, cambia posto e allinea lo sfondo. Tieni premuta l’anteprima per nascondere la guida. La guida non appare nella foto.",
+    "reset": "Nuova inquadratura",
+    "keep": "Rimuove la guida e conserva le foto.",
+    "album": "Foto",
+    "privacy": "Solo in questo browser. Cancellando i dati del sito puoi perderle. Seleziona e scarica o condividi le foto per conservarle.",
+    "more": "Altre app di TaiOne (nuova scheda) ↗",
+    "starting": "Apertura fotocamera…",
+    "allow": "Consenti la fotocamera. Le foto restano sul dispositivo.",
+    "unavailable": "Fotocamera non disponibile",
+    "denied": "Accesso negato",
+    "insecure": "Apri la pagina con HTTPS",
+    "check": "Verifica i permessi e chiudi le altre app della fotocamera.",
+    "retry": "Riprova",
+    "rotate": "Ripristina l’orientamento o cambia inquadratura",
+    "align": "Allinea lo sfondo e scatta di nuovo",
+    "saved": "Salvata nel browser",
+    "volatile": "Solo su questa pagina. Scarica prima di uscire.",
+    "failed": "Errore. Riprova.",
+    "remove": "Elimina",
+    "confirm": "Eliminare dal browser le foto selezionate?",
+    "all": "Seleziona tutto",
+    "none": "Deseleziona tutto",
+    "save": "Scarica",
+    "share": "Condividi"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "title": "Тот же кадр",
+    "prefs": "Настройки",
+    "opacity": "Непрозрачность образца",
+    "shoot": "Снять фото",
+    "how": "Сделайте снимок, поменяйтесь местами и совместите фон. Удерживайте экран, чтобы скрыть образец. На снимке его не будет.",
+    "reset": "Новый кадр",
+    "keep": "Убирает образец, сохраняя все фото.",
+    "album": "Фото",
+    "privacy": "Только в этом браузере. При очистке данных сайта фото могут исчезнуть. Выберите фото и скачайте их или поделитесь ими.",
+    "more": "Другие приложения TaiOne (новая вкладка) ↗",
+    "starting": "Запуск камеры…",
+    "allow": "Разрешите доступ к камере. Фото останутся на устройстве.",
+    "unavailable": "Камера недоступна",
+    "denied": "Нет доступа к камере",
+    "insecure": "Откройте страницу по HTTPS",
+    "check": "Проверьте разрешения и закройте другие приложения камеры.",
+    "retry": "Повторить",
+    "rotate": "Верните прежнюю ориентацию или начните новый кадр",
+    "align": "Совместите фон и снимите ещё раз",
+    "saved": "Сохранено в браузере",
+    "volatile": "Только на этой странице. Скачайте перед выходом.",
+    "failed": "Ошибка. Повторите попытку.",
+    "remove": "Удалить",
+    "confirm": "Удалить выбранные фото из браузера?",
+    "all": "Выбрать все",
+    "none": "Снять выбор",
+    "save": "Скачать",
+    "share": "Поделиться"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "title": "Aynı Kare",
+    "prefs": "Tercihler",
+    "opacity": "Kılavuz opaklığı",
+    "shoot": "Fotoğraf çek",
+    "how": "Çekim yapın, yer değiştirin ve arka planı hizalayın. Kılavuzu gizlemek için ekrana basılı tutun. Kılavuz fotoğrafta görünmez.",
+    "reset": "Yeni kare",
+    "keep": "Kılavuzu kaldırır, fotoğrafları korur.",
+    "album": "Fotoğraflar",
+    "privacy": "Sadece bu tarayıcıda kalır. Site verilerini silerseniz kaybolabilir. Saklamak için seçip indirin veya paylaşın.",
+    "more": "Diğer TaiOne uygulamaları (yeni sekme) ↗",
+    "starting": "Kamera açılıyor…",
+    "allow": "Kameraya izin verin. Fotoğraflar cihazda kalır.",
+    "unavailable": "Kamera kullanılamıyor",
+    "denied": "İzin reddedildi",
+    "insecure": "Sayfayı HTTPS ile açın",
+    "check": "Kamera izinlerini kontrol edip diğer kamera uygulamalarını kapatın.",
+    "retry": "Tekrar dene",
+    "rotate": "Önceki yöne dönün veya yeni kare başlatın",
+    "align": "Arka planı hizalayıp tekrar çekin",
+    "saved": "Tarayıcıya kaydedildi",
+    "volatile": "Yalnızca bu sayfada. Çıkmadan indirin.",
+    "failed": "Başarısız. Tekrar deneyin.",
+    "remove": "Sil",
+    "confirm": "Seçilen fotoğraflar tarayıcıdan silinsin mi?",
+    "all": "Tümünü seç",
+    "none": "Seçimi kaldır",
+    "save": "İndir",
+    "share": "Paylaş"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "title": "نفس الإطار",
+    "prefs": "التفضيلات",
+    "opacity": "عتامة الصورة المرجعية",
+    "shoot": "التقاط صورة",
+    "how": "التقط صورة ثم تبادل المكان مع رفيقك وطابق الخلفية. اضغط مطولًا لإخفاء الدليل. لن يظهر في الصورة النهائية.",
+    "reset": "إطار جديد",
+    "keep": "إخفاء الدليل مع الاحتفاظ بالصور.",
+    "album": "الصور",
+    "privacy": "تُحفظ في هذا المتصفح فقط وقد تفقدها عند مسح بيانات الموقع. حدّد الصور ونزّلها أو شاركها للاحتفاظ بها.",
+    "more": "تطبيقات TaiOne الأخرى (علامة تبويب جديدة) ↗",
+    "starting": "جارٍ فتح الكاميرا…",
+    "allow": "اسمح بالوصول إلى الكاميرا. تبقى الصور على جهازك.",
+    "unavailable": "الكاميرا غير متاحة",
+    "denied": "رُفض الوصول إلى الكاميرا",
+    "insecure": "افتح الصفحة عبر HTTPS",
+    "check": "تحقق من الأذونات وأغلق تطبيقات الكاميرا الأخرى.",
+    "retry": "إعادة المحاولة",
+    "rotate": "أعد الجهاز إلى الاتجاه الأول أو ابدأ إطارًا جديدًا",
+    "align": "طابق الخلفية والتقط صورة أخرى",
+    "saved": "حُفظت في المتصفح",
+    "volatile": "على هذه الصفحة فقط. نزّل الصور قبل المغادرة.",
+    "failed": "فشلت العملية. حاول مجددًا.",
+    "remove": "حذف",
+    "confirm": "هل تريد حذف الصور المحددة من هذا المتصفح؟",
+    "all": "تحديد الكل",
+    "none": "إلغاء التحديد",
+    "save": "تنزيل",
+    "share": "مشاركة"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "title": "वही फ़्रेम",
+    "prefs": "पसंद",
+    "opacity": "परत का गाढ़ापन",
+    "shoot": "फ़ोटो लें",
+    "how": "एक फ़ोटो लें और जगह बदलें। पीछे का दृश्य मिलाएँ और फिर से फ़ोटो लें। परत छिपाने के लिए स्क्रीन दबाकर रखें। परत फ़ोटो में नहीं आएगी।",
+    "reset": "नया फ़्रेम",
+    "keep": "परत हटाएँ और फ़ोटो रखें।",
+    "album": "फ़ोटो",
+    "privacy": "सिर्फ़ इस ब्राउज़र में। साइट का डेटा मिटने पर फ़ोटो खो सकती हैं। सहेजने के लिए चुनकर डाउनलोड या शेयर करें।",
+    "more": "TaiOne के अन्य ऐप (नया टैब) ↗",
+    "starting": "कैमरा खुल रहा है…",
+    "allow": "कैमरे की अनुमति दें। फ़ोटो आपके डिवाइस पर रहेंगी।",
+    "unavailable": "कैमरा उपलब्ध नहीं है",
+    "denied": "कैमरे की अनुमति नहीं है",
+    "insecure": "HTTPS से खोलें",
+    "check": "अनुमति जाँचें और दूसरे कैमरा ऐप बंद करें।",
+    "retry": "फिर कोशिश करें",
+    "rotate": "पहले की दिशा में घुमाएँ या नया फ़्रेम शुरू करें",
+    "align": "पीछे का दृश्य मिलाकर फिर फ़ोटो लें",
+    "saved": "ब्राउज़र में सहेजा गया",
+    "volatile": "सिर्फ़ इस पेज पर। जाने से पहले डाउनलोड करें।",
+    "failed": "विफल। फिर कोशिश करें।",
+    "remove": "मिटाएँ",
+    "confirm": "इस ब्राउज़र से चुनी हुई फ़ोटो मिटाएँ?",
+    "all": "सभी चुनें",
+    "none": "चयन हटाएँ",
+    "save": "डाउनलोड",
+    "share": "शेयर"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "title": "একই ফ্রেম",
+    "prefs": "পছন্দ",
+    "opacity": "ছবির অস্বচ্ছতা",
+    "shoot": "ছবি তুলুন",
+    "how": "ছবি তুলে স্থান বদল করুন। পটভূমি মিলিয়ে আবার তুলুন। আগের ছবি লুকাতে চেপে রাখুন। এটি নতুন ছবিতে থাকবে না।",
+    "reset": "নতুন ফ্রেম",
+    "keep": "আগের ছবির আবরণ সরান, সব ছবি রাখুন।",
+    "album": "ছবি",
+    "privacy": "শুধু এই ব্রাউজারে থাকে। সাইটের ডেটা মুছলে ছবি হারাতে পারে। রাখতে নির্বাচন করে ডাউনলোড বা শেয়ার করুন।",
+    "more": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাব) ↗",
+    "starting": "ক্যামেরা খুলছে…",
+    "allow": "ক্যামেরার অনুমতি দিন। ছবি ডিভাইসে থাকবে।",
+    "unavailable": "ক্যামেরা পাওয়া যায়নি",
+    "denied": "অনুমতি নেই",
+    "insecure": "HTTPS দিয়ে খুলুন",
+    "check": "অনুমতি দেখুন ও অন্য ক্যামেরা অ্যাপ বন্ধ করুন।",
+    "retry": "আবার চেষ্টা",
+    "rotate": "আগের দিকে ঘোরান বা নতুন ফ্রেম নিন",
+    "align": "পটভূমি মিলিয়ে আবার ছবি তুলুন",
+    "saved": "ব্রাউজারে রাখা হয়েছে",
+    "volatile": "শুধু এই পৃষ্ঠায়। আগে ডাউনলোড করুন।",
+    "failed": "ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+    "remove": "মুছুন",
+    "confirm": "ব্রাউজার থেকে নির্বাচিত ছবি মুছবেন?",
+    "all": "সব নির্বাচন",
+    "none": "নির্বাচন বাতিল",
+    "save": "ডাউনলোড",
+    "share": "শেয়ার"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "title": "Bingkai Sama",
+    "prefs": "Preferensi",
+    "opacity": "Kepekatan panduan",
+    "shoot": "Ambil foto",
+    "how": "Ambil foto lalu bertukar tempat. Sejajarkan latar dan potret lagi. Tekan lama untuk menyembunyikan panduan. Panduan tidak masuk foto.",
+    "reset": "Bingkai baru",
+    "keep": "Hapus panduan dan simpan semua foto.",
+    "album": "Foto",
+    "privacy": "Hanya di peramban ini. Foto bisa hilang jika data situs dihapus. Pilih lalu unduh atau bagikan untuk menyimpannya.",
+    "more": "Aplikasi TaiOne lainnya (tab baru) ↗",
+    "starting": "Membuka kamera…",
+    "allow": "Izinkan kamera. Foto tetap di perangkat.",
+    "unavailable": "Kamera tidak tersedia",
+    "denied": "Akses kamera ditolak",
+    "insecure": "Buka melalui HTTPS",
+    "check": "Periksa izin dan tutup aplikasi kamera lain.",
+    "retry": "Coba lagi",
+    "rotate": "Kembali ke arah semula atau mulai bingkai baru",
+    "align": "Sejajarkan latar dan potret lagi",
+    "saved": "Tersimpan di peramban",
+    "volatile": "Hanya di halaman ini. Unduh sebelum keluar.",
+    "failed": "Gagal. Coba lagi.",
+    "remove": "Hapus",
+    "confirm": "Hapus foto terpilih dari peramban ini?",
+    "all": "Pilih semua",
+    "none": "Batalkan pilihan",
+    "save": "Unduh",
+    "share": "Bagikan"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "title": "Cùng khung hình",
+    "prefs": "Tùy chọn",
+    "opacity": "Độ đậm ảnh mẫu",
+    "shoot": "Chụp ảnh",
+    "how": "Chụp một ảnh rồi đổi chỗ. Căn nền và chụp tiếp. Nhấn giữ để ẩn ảnh mẫu. Ảnh mẫu không xuất hiện trong ảnh chụp.",
+    "reset": "Khung mới",
+    "keep": "Bỏ ảnh mẫu và giữ mọi ảnh.",
+    "album": "Ảnh",
+    "privacy": "Chỉ lưu trong trình duyệt này. Xóa dữ liệu trang có thể làm mất ảnh. Chọn và tải xuống hoặc chia sẻ để giữ bản sao.",
+    "more": "Ứng dụng khác của TaiOne (thẻ mới) ↗",
+    "starting": "Đang mở máy ảnh…",
+    "allow": "Cho phép dùng máy ảnh. Ảnh vẫn ở trên thiết bị.",
+    "unavailable": "Không có máy ảnh",
+    "denied": "Quyền truy cập bị từ chối",
+    "insecure": "Mở bằng HTTPS",
+    "check": "Kiểm tra quyền và đóng ứng dụng máy ảnh khác.",
+    "retry": "Thử lại",
+    "rotate": "Xoay về hướng ban đầu hoặc tạo khung mới",
+    "align": "Căn nền rồi chụp tiếp",
+    "saved": "Đã lưu trong trình duyệt",
+    "volatile": "Chỉ lưu ở trang này. Hãy tải xuống trước khi rời đi.",
+    "failed": "Thao tác lỗi. Hãy thử lại.",
+    "remove": "Xóa",
+    "confirm": "Xóa ảnh đã chọn khỏi trình duyệt?",
+    "all": "Chọn tất cả",
+    "none": "Bỏ chọn",
+    "save": "Tải xuống",
+    "share": "Chia sẻ"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "title": "เฟรมเดิม",
+    "prefs": "การตั้งค่า",
+    "opacity": "ความทึบของภาพซ้อน",
+    "shoot": "ถ่ายภาพ",
+    "how": "ถ่ายภาพแล้วสลับที่กัน จัดฉากหลังให้ตรงแล้วถ่ายอีกครั้ง กดค้างเพื่อซ่อนภาพซ้อน ภาพซ้อนจะไม่ติดในรูป",
+    "reset": "จัดเฟรมใหม่",
+    "keep": "เอาภาพซ้อนออกแต่เก็บภาพทั้งหมดไว้",
+    "album": "ภาพถ่าย",
+    "privacy": "เก็บในเบราว์เซอร์นี้เท่านั้น การล้างข้อมูลเว็บไซต์อาจลบภาพได้ เลือกแล้วดาวน์โหลดหรือแชร์เพื่อเก็บสำเนา",
+    "more": "แอปอื่นของ TaiOne (แท็บใหม่) ↗",
+    "starting": "กำลังเปิดกล้อง…",
+    "allow": "อนุญาตให้ใช้กล้อง ภาพจะอยู่ในเครื่องของคุณ",
+    "unavailable": "ใช้กล้องไม่ได้",
+    "denied": "ไม่ได้รับอนุญาตให้ใช้กล้อง",
+    "insecure": "เปิดหน้าผ่าน HTTPS",
+    "check": "ตรวจสอบสิทธิ์และปิดแอปกล้องอื่น",
+    "retry": "ลองอีกครั้ง",
+    "rotate": "หมุนกลับทิศเดิมหรือจัดเฟรมใหม่",
+    "align": "จัดฉากหลังให้ตรงแล้วถ่ายอีกครั้ง",
+    "saved": "เก็บในเบราว์เซอร์แล้ว",
+    "volatile": "เก็บในหน้านี้เท่านั้น ดาวน์โหลดก่อนออก",
+    "failed": "ไม่สำเร็จ ลองอีกครั้ง",
+    "remove": "ลบ",
+    "confirm": "ลบภาพที่เลือกออกจากเบราว์เซอร์นี้หรือไม่",
+    "all": "เลือกทั้งหมด",
+    "none": "ยกเลิกการเลือก",
+    "save": "ดาวน์โหลด",
+    "share": "แชร์"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const language = el('language'), sensor = el('sensor'), live = el('live'), ghost = el('ghost');
+const frame = el('frame'), stage = el('stage'), shutter = el('shutter'), album = el('album');
+const context = live.getContext('2d', {alpha:false});
+const storageKey = 'same-frame.language';
+const url = new URL(location.href);
+const fromDirectory = url.searchParams.get('from') === 'webApps';
+if (fromDirectory && url.protocol !== 'file:') {
+  url.searchParams.delete('from');
+  url.searchParams.delete('__launch');
+  history.replaceState(null,'',url);
+}
+let choice = matchLanguage(url.searchParams.get('lang'));
+try {
+  choice ||= matchLanguage(localStorage.getItem('archive:same-frame:v001:' + storageKey));
+  const value = Number(localStorage.getItem('archive:same-frame:v001:' + 'same-frame.opacity'));
+  if (value >= 5 && value <= 90) el('opacity').value = value;
+} catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, t] of Object.entries(messages)) language.add(new Option(t.name,code));
+
+let t, status = 'starting', reference = null, busy = false, peek = null, temporary = false;
+let hint = '', timer, animation, generation = 0, stream, ready = false;
+const photos = [], selected = new Set();
+let exporting = false;
+function hasWork() { return busy || !!reference || !!photos.length || exporting; }
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages,navigator.language);
+  t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.title;
+  const canonical = document.querySelector('link[rel=canonical]');
+  if (canonical) canonical.setAttribute('href','https://peterkuo.github.io/same-frame/'+(matchLanguage(new URL(location.href).searchParams.get('lang')) ? '?lang='+code : ''));
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = t.title;
+  const manifest = document.querySelector('link[rel=manifest]');
+  if (manifest) {
+    const path = new URL(manifest.href);
+    path.pathname = path.pathname.replace(/manifest[^/]*$/,code==='en'?'manifest.webmanifest':'manifest-'+code+'.webmanifest');
+    manifest.setAttribute('href',path.toString());
+  }
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const [id,key] of Object.entries({language:'language',help:'help',close:'close',back:'close',exit:'close',
+    reset:'reset',shutter:'shoot',roll:'album',remove:'remove',viewer:'album'})) {
+    el(id).setAttribute('aria-label',t[key]);
+    el(id).title = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  el('moreApps').setAttribute('href','https://peterkuo.github.io/webApps/?lang='+code);
+  render();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:same-frame:v001:' + storageKey,choice);
+    else localStorage.removeItem('archive:same-frame:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const current = new URL(location.href);
+    current.searchParams.delete('lang');
+    history.replaceState(null,'',current);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => el('info').showModal();
+function opacity() {
+  ghost.style.opacity = Number(el('opacity').value)/100;
+  el('percent').textContent = el('opacity').value+'%';
+}
+el('opacity').oninput = opacity;
+el('opacity').onchange = () => {
+  try { localStorage.setItem('archive:same-frame:v001:' + 'same-frame.opacity',el('opacity').value); } catch { notify('failed'); }
+};
+opacity();
+
+function notify(key) {
+  clearTimeout(timer);
+  hint = key;
+  render();
+  timer = setTimeout(()=>{ hint = ''; render(); },2300);
+}
+function compatible() {
+  return !reference || reference.width * live.height === reference.height * live.width;
+}
+function render() {
+  const mismatch = ready && !compatible();
+  el('standby').hidden = ready;
+  frame.hidden = !ready;
+  ghost.hidden = !reference || mismatch;
+  el('reason').textContent = t[status] || '';
+  el('advice').textContent = status === 'starting' ? t.allow : status === 'insecure' ? 'HTTPS' : t.check;
+  el('retry').hidden = status === 'starting' || status === 'insecure';
+  shutter.disabled = busy || !ready || mismatch;
+  shutter.classList.toggle('busy',busy);
+  el('reset').disabled = !reference || busy;
+  el('roll').disabled = !photos.length || busy;
+  el('total').hidden = !photos.length;
+  el('total').textContent = photos.length;
+  el('last').hidden = !photos.length;
+  el('hint').textContent = mismatch ? t.rotate : hint ? t[hint] : temporary ? t.volatile : ready && reference ? t.align : '';
+}
+function fit() {
+  const scale = Math.min(stage.clientWidth/live.width,stage.clientHeight/live.height);
+  frame.style.width = live.width*scale+'px';
+  frame.style.height = live.height*scale+'px';
+}
+new ResizeObserver(fit).observe(stage);
+
+// The same backing pixels supply the live view, the guide and the exported JPEG.
+// Never redraw a separate video frame on shutter release or mix the overlay into it.
+function paint(epoch) {
+  if (epoch !== generation) return;
+  const w = sensor.videoWidth, h = sensor.videoHeight;
+  if (w && h && sensor.readyState >= 2 && !sensor.paused && !stream.getVideoTracks()[0].muted) {
+    const changed = !ready || live.width !== w || live.height !== h;
+    if (changed) {
+      live.width = w;
+      live.height = h;
+      fit();
+    }
+    context.drawImage(sensor,0,0,w,h);
+    if (changed) { ready = true; render(); }
+  } else if (ready) {
+    ready = false; status = 'unavailable'; render();
+  }
+  animation = sensor.requestVideoFrameCallback ?
+    sensor.requestVideoFrameCallback(()=>paint(epoch)) : requestAnimationFrame(()=>paint(epoch));
+}
+function stop() {
+  generation++;
+  ready = false;
+  if (animation !== undefined) {
+    if (sensor.cancelVideoFrameCallback) sensor.cancelVideoFrameCallback(animation);
+    else cancelAnimationFrame(animation);
+    animation = undefined;
+  }
+  if (stream) stream.getTracks().forEach(track=>track.stop());
+  sensor.srcObject = stream = null;
+  unpeek();
+  render();
+}
+async function start() {
+  status = 'starting';
+  stop();
+  if (document.hidden) return;
+  const epoch = generation;
+  if (!isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    status = isSecureContext ? 'unavailable' : 'insecure'; render(); return;
+  }
+  try {
+    const video = {facingMode:{ideal:'environment'}, width:{ideal:4096},height:{ideal:3072},
+      resizeMode:{ideal:'none'},frameRate:{ideal:30}};
+    const result = await navigator.mediaDevices.getUserMedia({video,audio:false});
+    if (epoch !== generation) { result.getTracks().forEach(track=>track.stop()); return; }
+    stream = result;
+    const [track] = stream.getVideoTracks();
+    track.onended = () => { if (epoch === generation) { status='unavailable'; stop(); } };
+    track.onmute = () => { if (epoch === generation) { ready=false; status='unavailable'; render(); } };
+    sensor.srcObject = stream;
+    const playing = sensor.play();
+    setTimeout(()=>{
+      if (epoch === generation && !ready) { status='unavailable'; render(); }
+    },4500);
+    await playing;
+    if (epoch !== generation) return;
+    paint(epoch);
+  } catch (error) {
+    if (epoch !== generation) return;
+    status = error.name === 'NotAllowedError' ? 'denied' : 'unavailable';
+    stop();
+  }
+}
+el('retry').onclick = start;
+window.addEventListener('pagehide',stop);
+window.addEventListener('pageshow',e=>{ if(e.persisted && !stream) start(); });
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) stop();
+  else if (!stream && status !== 'denied') start();
+});
+frame.onpointerdown = e => {
+  if (e.button || !reference || peek !== null) return;
+  peek = e.pointerId;
+  frame.setPointerCapture(peek);
+  frame.classList.add('peek');
+};
+function unpeek(e) {
+  if (e?.pointerId != null && e.pointerId !== peek) return;
+  peek = null;
+  frame.classList.remove('peek');
+}
+frame.onlostpointercapture = frame.onpointercancel = frame.onpointerup = unpeek;
+frame.oncontextmenu = e=>e.preventDefault();
+window.addEventListener('blur',unpeek);
+el('reset').onclick = () => {
+  reference = null;
+  ghost.removeAttribute('src');
+  unpeek();
+  notify('keep');
+};
+document.addEventListener('keydown',e=>{
+  if (e.code==='Space' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey &&
+      e.target === document.body && !document.querySelector('dialog[open]')) {
+    e.preventDefault(); shutter.click();
+  }
+});
+
+// Only keep small thumbnails in the DOM. IDB stores the untouched image blobs.
+function openRoll() {
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open('archive:same-frame:v001:same-frame.photos',1);
+    req.onupgradeneeded = ()=>req.result.createObjectStore('shots',{keyPath:'id'});
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = req.onblocked = ()=>reject(Error('Storage unavailable'));
+  });
+}
+const database = openRoll().catch(()=>null);
+async function transaction(mode,action) {
+  const db = await database;
+  if (!db) throw Error('Storage unavailable');
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction('shots',mode);
+    tx.oncomplete = resolve;
+    tx.onerror = tx.onabort = ()=>reject(tx.error);
+    try { action(tx.objectStore('shots')); } catch (error) { tx.abort(); reject(error); }
+  });
+}
+function showLast() {
+  const last = photos.at(-1);
+  if (last) el('last').setAttribute('src',last.thumb);
+  else el('last').removeAttribute('src');
+  temporary = photos.some(p=>p.memory);
+  render();
+}
+async function restore() {
+  const previous = [];
+  try {
+    await transaction('readonly',store=>{
+      store.openCursor().onsuccess = e=>{
+        const cursor = e.target.result;
+        if (cursor) { previous.push(cursor.value); cursor.continue(); }
+      };
+    });
+    for (const photo of previous) if (!photos.some(p=>p.id===photo.id)) photos.push(photo);
+    photos.sort((a,b)=>a.id.localeCompare(b.id));
+    showLast();
+  } catch { temporary = true; render(); }
+}
+function jpeg(canvas) {
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(Error('Encoding failed')),'image/jpeg',.98));
+}
+shutter.onclick = async () => {
+  if (busy || !ready || !compatible() || live.width !== sensor.videoWidth ||
+      live.height !== sensor.videoHeight || sensor.paused || stream.getVideoTracks()[0].muted) return;
+  busy = true;
+  render();
+  try {
+    const {width,height} = live;
+    const id = Date.now()+'-'+Math.random().toString(36).slice(2,8);
+    const thumb = document.createElement('canvas');
+    const scale = Math.min(1,320/Math.max(width,height));
+    thumb.width = Math.round(width*scale);
+    thumb.height = Math.round(height*scale);
+    thumb.getContext('2d').drawImage(live,0,0,thumb.width,thumb.height);
+    const image = jpeg(live);
+    frame.classList.add('flash');
+    setTimeout(()=>frame.classList.remove('flash'),250);
+    const photo = {id,width,height,blob:await image,thumb:thumb.toDataURL('image/jpeg',.83)};
+    photos.push(photo);
+    if (!reference) {
+      reference = {id,width,height};
+      const path = URL.createObjectURL(photo.blob);
+      ghost.onload = ghost.onerror = ()=>URL.revokeObjectURL(path);
+      ghost.setAttribute('src',path);
+    }
+    try { await transaction('readwrite',store=>store.add(photo)); }
+    catch { photo.memory = true; }
+    showLast();
+    if (photos.length > 1 && !temporary) notify('saved');
+    else notify(temporary?'volatile':'align');
+  } catch { notify('failed'); }
+  finally { busy = false; render(); }
+};
+
+function fileOf(photo) {
+  return new File([photo.blob],'same-frame-'+photo.id+'.jpg',{type:'image/jpeg'});
+}
+const chosen = ()=>photos.filter(p=>selected.has(p.id));
+function controls() {
+  el('all').textContent = selected.size === photos.length ? t.none : t.all;
+  el('selected').textContent = selected.size+' / '+photos.length;
+  for (const key of ['save','remove','share']) el(key).disabled = !selected.size || exporting;
+  el('all').disabled = exporting;
+  el('save').textContent = t.save+(selected.size > 1 ? ' · ZIP' : '');
+  try {
+    el('share').hidden = !navigator.share || !navigator.canShare || (selected.size > 0 && !navigator.canShare({files:chosen().map(fileOf)}));
+  } catch { el('share').hidden = true; }
+}
+function tiles() {
+  el('photos').replaceChildren();
+  for (const [i,photo] of photos.entries()) {
+    const item = document.createElement('div');
+    item.className = 'tile';
+    const button = document.createElement('button');
+    const image = new Image();
+    image.setAttribute('src',photo.thumb);
+    image.alt = t.album+' '+(i+1);
+    button.append(image);
+    button.onclick = ()=>{
+      el('size').textContent = photo.width+' × '+photo.height;
+      el('full').setAttribute('src',URL.createObjectURL(photo.blob));
+      el('viewer').showModal();
+    };
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = selected.has(photo.id);
+    box.setAttribute('aria-label',image.alt);
+    box.onchange = ()=>{
+      if (box.checked) selected.add(photo.id); else selected.delete(photo.id);
+      controls();
+    };
+    label.append(box);
+    item.append(button,label);
+    el('photos').prepend(item);
+  }
+  controls();
+}
+el('viewer').onclose = ()=>{
+  URL.revokeObjectURL(el('full').src);
+  el('full').removeAttribute('src');
+};
+el('roll').onclick = ()=>{
+  selected.clear();
+  if (photos.length) selected.add(photos.at(-1).id);
+  el('notice').textContent = '';
+  tiles();
+  album.showModal();
+  album.scrollTop = 0;
+};
+el('all').onclick = ()=>{
+  if (selected.size === photos.length) selected.clear();
+  else for (const p of photos) selected.add(p.id);
+  tiles();
+};
+el('remove').onclick = async ()=>{
+  if (!selected.size || !confirm(t.confirm+' ('+selected.size+')')) return;
+  const deleting = chosen();
+  exporting = true; controls();
+  try {
+    if (deleting.some(p=>!p.memory)) await transaction('readwrite',store=>{
+      for (const p of deleting) if (!p.memory) store.delete(p.id);
+    });
+    for (const photo of deleting) {
+      photos.splice(photos.indexOf(photo),1);
+      if (photo.id === reference?.id) el('reset').click();
+    }
+    selected.clear();
+    showLast();
+    if (!photos.length) album.close();
+    else tiles();
+  } catch { el('notice').textContent = t.failed; }
+  finally { exporting=false; controls(); }
+};
+
+// Store JPEGs without recompressing. A single ZIP also avoids multi-download prompts.
+async function pack(files) {
+  const chunks = [], directory = [];
+  let offset = 0, length = 0;
+  const crc = new Uint32Array(256);
+  for (let i=0;i<256;i++) {
+    let c=i;
+    for (let j=0;j<8;j++) c = (c>>>1) ^ ((c&1) ? 0xedb88320 : 0);
+    crc[i]=c;
+  }
+  const words = (...values)=>new Uint8Array(values.flatMap(v=>[v&255,(v>>>8)&255]));
+  const dword = n=>[n,n>>>16];
+  for (const file of files) {
+    if (files.length>65535 || offset+file.size+length+256>=2**32) throw Error('ZIP too large');
+    const name = new TextEncoder().encode(file.name);
+    let checksum = -1;
+    for (const byte of new Uint8Array(await file.arrayBuffer())) checksum = (checksum>>>8)^crc[(checksum^byte)&255];
+    const fields = [20,0,0,0,33,...dword(~checksum),...dword(file.size),...dword(file.size),name.length,0];
+    const local = words(0x4b50,0x0403,...fields);
+    const entry = words(0x4b50,0x0201,20,...fields,0,0,0,0,0,...dword(offset));
+    chunks.push(local,name,file);
+    directory.push(entry,name);
+    offset += local.length+name.length+file.size;
+    length += entry.length+name.length;
+  }
+  const end = words(0x4b50,0x0605,0,0,files.length,files.length,...dword(length),...dword(offset),0);
+  return new Blob([...chunks,...directory,end],{type:'application/zip'});
+}
+function exportShots(share) {
+  return async ()=>{
+    if (exporting || !selected.size) return;
+    exporting=true; controls();
+    el('notice').textContent = '';
+    try {
+      const files = chosen().map(fileOf);
+      if (share) await navigator.share({files});
+      else {
+        const blob = files.length === 1 ? files[0] : await pack(files);
+        const path = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href',path);
+        link.download = blob.name || 'same-frame-'+Date.now()+'.zip';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(path),60000);
+      }
+    } catch(error) { if (error.name !== 'AbortError') el('notice').textContent = t.failed; }
+    finally { exporting=false; controls(); }
+  };
+}
+el('save').onclick = exportShots(false);
+el('share').onclick = exportShots(true);
+translate();
+restore();
+start();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'same-frame-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

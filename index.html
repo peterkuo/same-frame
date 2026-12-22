@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#111315">
+  <meta name="description" content="Take turns behind the camera. Match your first shot with a translucent guide. Photos stay on your device.">
+  <meta name="apple-mobile-web-app-title" content="Same Frame">
+  <title>Same Frame</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/same-frame/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/same-frame/">
+  <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/same-frame/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/same-frame/?lang=zh-TW">
+  <link rel="alternate" hreflang="zh-CN" href="https://peterkuo.github.io/same-frame/?lang=zh-CN">
+  <link rel="alternate" hreflang="ja" href="https://peterkuo.github.io/same-frame/?lang=ja">
+  <link rel="alternate" hreflang="ko" href="https://peterkuo.github.io/same-frame/?lang=ko">
+  <link rel="alternate" hreflang="es" href="https://peterkuo.github.io/same-frame/?lang=es">
+  <link rel="alternate" hreflang="pt" href="https://peterkuo.github.io/same-frame/?lang=pt">
+  <link rel="alternate" hreflang="fr" href="https://peterkuo.github.io/same-frame/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://peterkuo.github.io/same-frame/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://peterkuo.github.io/same-frame/?lang=it">
+  <link rel="alternate" hreflang="ru" href="https://peterkuo.github.io/same-frame/?lang=ru">
+  <link rel="alternate" hreflang="tr" href="https://peterkuo.github.io/same-frame/?lang=tr">
+  <link rel="alternate" hreflang="ar" href="https://peterkuo.github.io/same-frame/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="https://peterkuo.github.io/same-frame/?lang=hi">
+  <link rel="alternate" hreflang="bn" href="https://peterkuo.github.io/same-frame/?lang=bn">
+  <link rel="alternate" hreflang="id" href="https://peterkuo.github.io/same-frame/?lang=id">
+  <link rel="alternate" hreflang="vi" href="https://peterkuo.github.io/same-frame/?lang=vi">
+  <link rel="alternate" hreflang="th" href="https://peterkuo.github.io/same-frame/?lang=th">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="3"/><path d="M7 7V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-1"/><circle cx="10" cy="14" r="3"/></svg><strong data-text="title">Same Frame</strong></div>
+      <small dir="ltr"><span id="version"></span> by TaiOne</small>
+      <div class="tools"><label class="lang"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select id="language" aria-label="Language"></select></label>
+      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button></div>
+    </header>
+    <section id="stage">
+      <video id="sensor" autoplay muted playsinline aria-hidden="true"></video>
+      <div id="frame" hidden>
+        <canvas id="live"></canvas>
+        <img id="ghost" alt="" draggable="false" hidden>
+      </div>
+      <div id="standby">
+        <div class="lens"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 6 1.5-2h5L16 6"/><circle cx="12" cy="13" r="4"/><path d="M17.5 9h.1"/></svg></div>
+        <strong id="reason" role="status"></strong>
+        <p id="advice"></p>
+        <button id="retry" data-text="retry" hidden>Try again</button>
+      </div>
+    </section>
+    <div id="hint" role="status" dir="auto"></div>
+    <div class="deck" dir="ltr">
+      <div class="keys">
+        <button id="roll" aria-haspopup="dialog" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
+          <img id="last" alt="" hidden><b id="total" hidden></b>
+        </button>
+        <button id="shutter" disabled></button>
+        <button id="reset" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></svg></button>
+      </div>
+    </div>
+  </main>
+  <dialog id="info" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <section class="pref">
+      <h3 data-text="prefs">Preferences</h3>
+      <label for="opacity"><span data-text="opacity">Overlay opacity</span><output id="percent" dir="ltr">30%</output></label>
+      <input type="range" min="5" max="90" value="30" step="5" id="opacity" dir="ltr">
+    </section>
+    <p><strong data-text="shoot"></strong> · <span data-text="how"></span></p>
+    <p><strong data-text="reset"></strong> · <span data-text="keep"></span></p>
+    <p><strong data-text="album"></strong> · <span data-text="privacy"></span></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="same-frame.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a id="moreApps" target="_blank" rel="noopener noreferrer" data-text="more"></a>
+    </footer>
+  </dialog>
+  <dialog id="album" aria-labelledby="albumTitle">
+    <form method="dialog"><h2 id="albumTitle" data-text="album"></h2><button id="back">×</button></form>
+    <p data-text="privacy"></p>
+    <div class="bar"><button id="all"></button><span id="selected" dir="ltr"></span></div>
+    <div id="photos"></div>
+    <div id="actions">
+      <span id="notice" role="status"></span>
+      <button id="remove"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+      <button id="save" data-text="save"></button>
+      <button id="share" data-text="share"></button>
+    </div>
+  </dialog>
+  <dialog id="viewer"><form method="dialog"><bdi id="size"></bdi><button id="exit">×</button></form><img id="full" alt=""></dialog>
+</body>
+</html>

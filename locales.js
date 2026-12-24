@@ -38,7 +38,7 @@ const messages = {
     "keep": "Remove the guide and keep all shots.",
     "album": "Photos",
     "privacy": "Stored in this browser only. Clearing site data can erase them. Select photos and download or share to keep copies.",
-    "more": "More apps by TaiOne ↗",
+    "more": "More apps by TaiOne (new tab) ↗",
     "starting": "Opening camera…",
     "allow": "Allow camera access. Photos stay on your device.",
     "unavailable": "Camera unavailable",

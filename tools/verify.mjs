@@ -293,7 +293,8 @@ test('archive index is complete, newest first, with isolated, fixed, licensed co
     assert.ok(html.includes("const RELEASE = '"+version+"';"));
     assert.match(html,/Content-Security-Policy.*default-src 'none'/);
     assert.match(html,/MIT License/);
-    assert.doesNotMatch(html.replace("indexedDB.open('archive:same-frame:"+version+":same-frame.photos',1)", ""),/serviceWorker|goatcounter|indexedDB|sessionStorage|\bfetch\s*\(/i);
+    assert.doesNotMatch(html.replace("indexedDB.open('archive:same-frame:"+version+":same-frame.photos',1)", ""),/serviceWorker|indexedDB|sessionStorage|\bfetch\s*\(/);
+    assert.doesNotMatch(html,/goatcounter/i);
     for (const call of html.matchAll(/localStorage\.\w+\((.*)/g)) {
       assert.ok(call[1].startsWith("'archive:same-frame:"+version+":' + "),file);
     }

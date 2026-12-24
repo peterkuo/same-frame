@@ -1,5 +1,17 @@
 # 換你拍 Same Frame 交接
 
+## v003 規範檢查、R042 英文補齊與專案知識庫
+
+2026-12-25 核對共用規範 `813e773d1ae3`（`webapp-kit` `1f48c91`），基準為已發布的 v002（`260ed35`）。
+
+- 修正 `locales.js` 英文 `more` 為 `"More apps by TaiOne (new tab) ↗"`，與其餘 17 語系一致並符合 R042 無障礙說明另開分頁要求。
+- 透過 `node tools/prepare-preview.mjs` 編為 `v003` 並重建 `offline.html`；發布時封存 `v002` 至 `history/v002.html` 與 `history/index.json`。
+- 新增 `docs/KNOWLEDGE.md`（依範本精簡彙整本專案憲法原則、現行決策與踩坑）。
+- 已向共通規範立案提案 `R061`（回條 id `2733`：於 `verify.mjs` 自動檢查全 18 語系 `more` 筆名與另開分頁提示，並於 R042 釐清 `?lang=` 參數）。
+- 測試：18 項 `tools/verify.mjs` 通過；無頭 Edge CDP 煙霧測試涵蓋桌面 `1280x800`、手機 `390x844`（`zh-TW`/`de`/`ar` RTL/`th`/`ru` 與 `offline.html` `en`）、橫向 `844x390`、拍攝與按住隱藏、偏好記憶與重載還原、歷史版本展開、群組分享失敗回退、檢視器、刪除取消與確認及 `offline.html`（HTTP／`file://`）；0 筆 `console.error`/`pageerror`/失敗請求，無水平或垂直溢位，主按鍵與 `v003 by TaiOne` 可見。
+- 下一步與待討論：R053 分享工具連結歸類（建議放「？」說明頁頂端，目前僅有相簿內照片分享）、R042 `moreApps` 是否維持帶 `?lang=<code>`、`docs/WEBAPP-RULES.md` 快照是否同步；公開目錄 `webApps` 同步與線上 Pages 驗收於推送後執行。
+- 既有待實機：iPhone HTTPS Safari／主畫面連拍、重新構圖、多張分享、取消、直橫向與回前景（延續 v002）。
+
 ## v002 拍攝後儲存
 
 2026-12-22 核對共用規範 472bb8434422，基準為已發布的 v001（10c40fc）。本版延續相同的取景畫布及 JPEG 編碼。

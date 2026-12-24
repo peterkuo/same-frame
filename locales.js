@@ -63,7 +63,10 @@ const messages = {
     "saveGroup": "After each set",
     "saveGuide": "Open the share sheet after each shot or tap “New frame” to share the whole set. On iPhone, choose “Save Image”.",
     "shareFallback": "Unable to open sharing. Your photos are selected. Try sharing again or download them.",
-    "settingWarning": "This choice applies only until you leave."
+    "settingWarning": "This choice applies only until you leave.",
+    "shareApp": "Share this tool",
+    "shareCopied": "Link copied.",
+    "shareAppFailed": "Unable to share or copy link."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -127,7 +130,10 @@ const messages = {
     "saveGroup": "每組拍完儲存",
     "saveGuide": "選「每張」會在拍完後開啟分享選單。選「每組」則在按「重新構圖」時一次分享整組。iPhone 請再點「儲存影像」。",
     "shareFallback": "無法開啟分享選單。已勾選照片，請重試分享或下載。",
-    "settingWarning": "無法記住設定，這次仍可使用。"
+    "settingWarning": "無法記住設定，這次仍可使用。",
+    "shareApp": "分享這個工具",
+    "shareCopied": "已複製連結。",
+    "shareAppFailed": "無法分享或複製連結。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -191,7 +197,10 @@ const messages = {
     "saveGroup": "每组拍完保存",
     "saveGuide": "每张拍完打开分享菜单，或按“重新构图”一次分享整组。iPhone 上请再选“存储图像”。",
     "shareFallback": "无法打开分享菜单。照片已选中，请重试分享或下载。",
-    "settingWarning": "无法记住设置，仅本次有效。"
+    "settingWarning": "无法记住设置，仅本次有效。",
+    "shareApp": "分享这个工具",
+    "shareCopied": "已复制链接。",
+    "shareAppFailed": "无法分享或复制链接。"
   },
   "ja": {
     "name": "日本語",
@@ -255,7 +264,10 @@ const messages = {
     "saveGroup": "一組ずつ保存",
     "saveGuide": "撮影ごと、または「構図をリセット」を押したときにまとめて共有メニューを開きます。iPhone では「画像を保存」を選びます。",
     "shareFallback": "共有できません。選択した写真を再度共有するかダウンロードしてください。",
-    "settingWarning": "この設定は今回のみ有効です。"
+    "settingWarning": "この設定は今回のみ有効です。",
+    "shareApp": "このツールを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareAppFailed": "リンクを共有またはコピーできませんでした。"
   },
   "ko": {
     "name": "한국어",
@@ -319,7 +331,10 @@ const messages = {
     "saveGroup": "한 세트씩 저장",
     "saveGuide": "한 장씩 찍을 때 또는 ‘새 구도’를 눌러 한 세트를 마칠 때 공유 메뉴가 열립니다. iPhone에서는 ‘이미지 저장’을 선택하세요.",
     "shareFallback": "공유 메뉴를 열 수 없습니다. 선택된 사진을 다시 공유하거나 다운로드하세요.",
-    "settingWarning": "이 설정은 이번에만 적용됩니다."
+    "settingWarning": "이 설정은 이번에만 적용됩니다.",
+    "shareApp": "이 도구 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareAppFailed": "링크를 공유하거나 복사할 수 없습니다."
   },
   "es": {
     "name": "Español",
@@ -383,7 +398,10 @@ const messages = {
     "saveGroup": "Tras cada serie",
     "saveGuide": "Abre el menú para compartir tras cada foto o al pulsar «Nuevo encuadre» para toda la serie. En iPhone elige «Guardar imagen».",
     "shareFallback": "No se pudo compartir. Vuelve a compartir las fotos seleccionadas o descárgalas.",
-    "settingWarning": "La opción solo se aplica esta vez."
+    "settingWarning": "La opción solo se aplica esta vez.",
+    "shareApp": "Compartir esta herramienta",
+    "shareCopied": "Enlace copiado.",
+    "shareAppFailed": "No se pudo compartir ni copiar el enlace."
   },
   "pt": {
     "name": "Português",
@@ -447,7 +465,10 @@ const messages = {
     "saveGroup": "Após cada série",
     "saveGuide": "Abra o menu de compartilhamento após cada foto ou toque em “Novo quadro” para a série inteira. No iPhone, escolha “Salvar Imagem”.",
     "shareFallback": "Não foi possível compartilhar. Tente de novo ou baixe as fotos selecionadas.",
-    "settingWarning": "A opção vale apenas desta vez."
+    "settingWarning": "A opção vale apenas desta vez.",
+    "shareApp": "Compartilhar esta ferramenta",
+    "shareCopied": "Link copiado.",
+    "shareAppFailed": "Não foi possível compartilhar ou copiar o link."
   },
   "fr": {
     "name": "Français",
@@ -511,7 +532,10 @@ const messages = {
     "saveGroup": "Après chaque série",
     "saveGuide": "Le menu de partage s’ouvre après chaque photo ou en touchant « Nouveau cadrage » pour la série. Sur iPhone, choisissez « Enregistrer l’image ».",
     "shareFallback": "Partage impossible. Réessayez ou téléchargez les photos sélectionnées.",
-    "settingWarning": "Ce choix ne vaut que pour cette session."
+    "settingWarning": "Ce choix ne vaut que pour cette session.",
+    "shareApp": "Partager cet outil",
+    "shareCopied": "Lien copié.",
+    "shareAppFailed": "Impossible de partager ou de copier le lien."
   },
   "de": {
     "name": "Deutsch",
@@ -575,7 +599,10 @@ const messages = {
     "saveGroup": "Nach jeder Serie",
     "saveGuide": "Das Teilen-Menü öffnet sich nach jedem Foto oder für die ganze Serie bei „Neuer Bildausschnitt“. Auf dem iPhone „Bild sichern“ wählen.",
     "shareFallback": "Teilen nicht möglich. Erneut versuchen oder ausgewählte Fotos herunterladen.",
-    "settingWarning": "Die Auswahl gilt nur für diese Sitzung."
+    "settingWarning": "Die Auswahl gilt nur für diese Sitzung.",
+    "shareApp": "Dieses Tool teilen",
+    "shareCopied": "Link kopiert.",
+    "shareAppFailed": "Link konnte nicht geteilt oder kopiert werden."
   },
   "it": {
     "name": "Italiano",
@@ -639,7 +666,10 @@ const messages = {
     "saveGroup": "Dopo ogni serie",
     "saveGuide": "Il menu di condivisione si apre dopo ogni scatto o toccando “Nuova inquadratura” per l’intera serie. Su iPhone scegli “Salva immagine”.",
     "shareFallback": "Condivisione non disponibile. Riprova o scarica le foto selezionate.",
-    "settingWarning": "La scelta vale solo per questa sessione."
+    "settingWarning": "La scelta vale solo per questa sessione.",
+    "shareApp": "Condividi questo strumento",
+    "shareCopied": "Link copiato.",
+    "shareAppFailed": "Impossibile condividere o copiare il link."
   },
   "ru": {
     "name": "Русский",
@@ -703,7 +733,10 @@ const messages = {
     "saveGroup": "После каждой серии",
     "saveGuide": "Меню «Поделиться» откроется после каждого снимка или при нажатии «Новый кадр» для всей серии. На iPhone выберите «Сохранить изображение».",
     "shareFallback": "Не удалось открыть меню. Повторите попытку или скачайте выбранные фото.",
-    "settingWarning": "Настройка действует только в этом сеансе."
+    "settingWarning": "Настройка действует только в этом сеансе.",
+    "shareApp": "Поделиться инструментом",
+    "shareCopied": "Ссылка скопирована.",
+    "shareAppFailed": "Не удалось поделиться или скопировать ссылку."
   },
   "tr": {
     "name": "Türkçe",
@@ -767,7 +800,10 @@ const messages = {
     "saveGroup": "Her seriden sonra",
     "saveGuide": "Paylaşım menüsü her çekimden sonra veya tüm seri için “Yeni kare”ye dokunduğunuzda açılır. iPhone’da “Görüntüyü Kaydet”i seçin.",
     "shareFallback": "Paylaşım açılamadı. Tekrar deneyin veya seçilen fotoğrafları indirin.",
-    "settingWarning": "Bu tercih yalnızca bu oturumda geçerli."
+    "settingWarning": "Bu tercih yalnızca bu oturumda geçerli.",
+    "shareApp": "Bu aracı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareAppFailed": "Bağlantı paylaşılamadı veya kopyalanamadı."
   },
   "ar": {
     "name": "العربية",
@@ -831,7 +867,10 @@ const messages = {
     "saveGroup": "بعد كل مجموعة",
     "saveGuide": "تفتح قائمة المشاركة بعد كل صورة أو عند الضغط على «إطار جديد» للمجموعة بأكملها. على iPhone اختر «حفظ الصورة».",
     "shareFallback": "تعذرت المشاركة. حاول مرة أخرى أو نزّل الصور المحددة.",
-    "settingWarning": "يسري هذا الخيار لهذه الجلسة فقط."
+    "settingWarning": "يسري هذا الخيار لهذه الجلسة فقط.",
+    "shareApp": "مشاركة هذه الأداة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareAppFailed": "تعذرت مشاركة الرابط أو نسخه."
   },
   "hi": {
     "name": "हिन्दी",
@@ -895,7 +934,10 @@ const messages = {
     "saveGroup": "हर समूह के बाद",
     "saveGuide": "हर फ़ोटो के बाद या पूरे समूह के लिए “नया फ़्रेम” दबाने पर शेयर मेन्यू खुलता है। iPhone पर “इमेज सहेजें” चुनें।",
     "shareFallback": "शेयर नहीं हो सका। फिर कोशिश करें या चुनी हुई फ़ोटो डाउनलोड करें।",
-    "settingWarning": "यह सेटिंग सिर्फ़ इस बार लागू होगी।"
+    "settingWarning": "यह सेटिंग सिर्फ़ इस बार लागू होगी।",
+    "shareApp": "यह टूल शेयर करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareAppFailed": "लिंक शेयर या कॉपी नहीं हो सका।"
   },
   "bn": {
     "name": "বাংলা",
@@ -959,7 +1001,10 @@ const messages = {
     "saveGroup": "প্রতি সেটের পরে",
     "saveGuide": "প্রতি ছবির পরে বা পুরো সেটের জন্য “নতুন ফ্রেম” চাপলে শেয়ার মেনু খুলবে। iPhone-এ “ছবি সংরক্ষণ” বেছে নিন।",
     "shareFallback": "শেয়ার করা যায়নি। আবার চেষ্টা করুন বা নির্বাচিত ছবি ডাউনলোড করুন।",
-    "settingWarning": "এই পছন্দ শুধু এবার প্রযোজ্য।"
+    "settingWarning": "এই পছন্দ শুধু এবার প্রযোজ্য।",
+    "shareApp": "এই টুলটি শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareAppFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1023,7 +1068,10 @@ const messages = {
     "saveGroup": "Setelah setiap seri",
     "saveGuide": "Menu berbagi terbuka setelah setiap foto atau saat mengetuk “Bingkai baru” untuk satu seri. Di iPhone, pilih “Simpan Gambar”.",
     "shareFallback": "Tidak dapat berbagi. Coba lagi atau unduh foto yang dipilih.",
-    "settingWarning": "Pilihan hanya berlaku untuk sesi ini."
+    "settingWarning": "Pilihan hanya berlaku untuk sesi ini.",
+    "shareApp": "Bagikan alat ini",
+    "shareCopied": "Tautan disalin.",
+    "shareAppFailed": "Tidak dapat membagikan atau menyalin tautan."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1087,7 +1135,10 @@ const messages = {
     "saveGroup": "Sau mỗi nhóm",
     "saveGuide": "Mở menu chia sẻ sau mỗi ảnh hoặc nhấn “Khung mới” để chia sẻ cả nhóm. Trên iPhone, chọn “Lưu hình ảnh”.",
     "shareFallback": "Không thể chia sẻ. Hãy thử lại hoặc tải ảnh đã chọn xuống.",
-    "settingWarning": "Lựa chọn chỉ có hiệu lực lần này."
+    "settingWarning": "Lựa chọn chỉ có hiệu lực lần này.",
+    "shareApp": "Chia sẻ công cụ này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareAppFailed": "Không thể chia sẻ hoặc sao chép liên kết."
   },
   "th": {
     "name": "ไทย",
@@ -1151,7 +1202,10 @@ const messages = {
     "saveGroup": "หลังถ่ายแต่ละชุด",
     "saveGuide": "เมนูแชร์จะเปิดหลังถ่ายแต่ละภาพ หรือเมื่อแตะ “จัดเฟรมใหม่” เพื่อแชร์ทั้งชุด บน iPhone ให้เลือก “บันทึกภาพ”",
     "shareFallback": "เปิดการแชร์ไม่ได้ ลองอีกครั้งหรือดาวน์โหลดภาพที่เลือก",
-    "settingWarning": "ใช้การตั้งค่านี้ได้เฉพาะครั้งนี้"
+    "settingWarning": "ใช้การตั้งค่านี้ได้เฉพาะครั้งนี้",
+    "shareApp": "แชร์เครื่องมือนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareAppFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้"
   }
 };
 

@@ -56,7 +56,10 @@ p,pre{font-size:.94rem;line-height:1.6;color:#ced2d3;margin-top:12px;white-space
 p strong,h3{color:white}
 a,summary,#all{color:var(--accent)}
 a,summary,#update,#allVersions{display:block;padding:10px 0}
-#update,#allVersions,#offline{background:#303639;border-radius:12px;padding:12px;width:100%;text-align:center}
+#update,#allVersions,#offline,#shareApp{background:#303639;border-radius:12px;padding:12px;width:100%;text-align:center}
+.share-app{margin-top:16px}
+#shareApp{background:var(--accent);color:#102621;font-weight:650}
+#shareAppStatus:not(:empty){display:block;margin-top:6px;font-size:.88rem;color:var(--accent);text-align:center}
 #offline small{white-space:nowrap}
 .pref{padding:14px 16px;background:#272b2e;border-radius:15px}
 .pref h3{margin:0 0 10px;font-size:1rem}

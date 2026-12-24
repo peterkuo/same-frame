@@ -1,5 +1,15 @@
 # 換你拍 Same Frame 交接
 
+## v004 R053 說明頁頂端分享鍵、穩定性防禦與規範快照同步
+
+2026-12-25 依專家判斷完成不影響主相機流程的穩定性補強與 R053 補齊，基準為已推送的 v003（`93beb86`）。
+
+- **R053 分享此工具連結**：歸類為純個人即時工具，於「？」說明頁頂端加入 `#shareApp`（18 語系同步：`shareApp`／`shareCopied`／`shareAppFailed`），優先呼叫系統 `navigator.share({ title, url })`，不支援或失敗時回退複製正式站網址 `https://peterkuo.github.io/same-frame/?lang=<code>`（取消分享不報錯；離線單檔亦可用，不帶本機路徑或照片，不增加主畫面按鈕）。
+- **底層穩定性補強（`app.js`）**：`paint()` 與 `shutter.onclick` 加上 `stream?.getVideoTracks()[0]` 軌道空值守衛、`stop()` 清理 `startTimer` 計時器、`persist()` 改用 `reference?.shots.size` 防競態、`viewer.onclose` 僅在 `blob:` URL 時撤銷物件網址。
+- **決策拍板與同步**：維持 `moreApps` 帶 `?lang=<code>`（僅帶目前介面語系，不轉傳原網址其他參數／片段）；同步 `docs/WEBAPP-RULES.md` 與 `.webapp-kit` 快照至 `b580bef6604c`。
+- 測試：透過 `node tools/prepare-preview.mjs` 編為 `v004` 並重建 `offline.html`；發布時封存 `v003` 至 `history/v003.html` 與 `history/index.json`；18 項 `tools/verify.mjs` 通過；無頭 Edge CDP 驗收桌面 `1280x800`、手機 `390x844`、橫向 `844x390`、說明頁頂端 `#shareApp`（原生分享、取消不報錯與剪貼簿回退）、拍攝與重載還原及 `offline.html` 均通過，0 筆 `console.error`/`pageerror`/失敗請求。
+- 下一步：已獲准發布並推送 `v004`，同步 `webApps` 公開清單與 Local 清單並確認 Pages 部署；iPhone HTTPS 實機測試維持待辦。
+
 ## v003 規範檢查、R042 英文補齊與專案知識庫
 
 2026-12-25 核對共用規範 `813e773d1ae3`（`webapp-kit` `1f48c91`），基準為已發布的 v002（`260ed35`）。

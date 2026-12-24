@@ -36,7 +36,7 @@ language.add(new Option('', 'auto'));
 for (const [code, t] of Object.entries(messages)) language.add(new Option(t.name,code));
 
 let t, status = 'starting', reference = null, busy = false, peek = null, temporary = false;
-let hint = '', timer, animation, generation = 0, stream, ready = false;
+let hint = '', timer, startTimer, animation, generation = 0, stream, ready = false;
 const photos = [], selected = new Set();
 let exporting = false;
 function hasWork() { return busy || !!reference || !!photos.length || exporting; }
@@ -65,6 +65,7 @@ function translate() {
   }
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   el('moreApps').setAttribute('href','https://peterkuo.github.io/webApps/?lang='+code);
+  el('shareAppStatus').textContent = '';
   render();
 }
 language.onchange = () => {
@@ -81,7 +82,38 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => el('info').showModal();
+el('help').onclick = () => { el('shareAppStatus').textContent = ''; el('info').showModal(); };
+el('shareApp').onclick = async () => {
+  const statusEl = el('shareAppStatus');
+  statusEl.textContent = '';
+  const shareUrl = 'https://peterkuo.github.io/same-frame/?lang=' + document.documentElement.lang;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.title, url: shareUrl });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      statusEl.textContent = t.shareCopied;
+      return;
+    }
+  } catch {}
+  try {
+    const box = document.createElement('textarea');
+    box.value = shareUrl;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    el('info').append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    statusEl.textContent = ok ? t.shareCopied : t.shareAppFailed;
+  } catch { statusEl.textContent = t.shareAppFailed; }
+};
 function opacity() {
   ghost.style.opacity = Number(el('opacity').value)/100;
   el('percent').textContent = el('opacity').value+'%';
@@ -131,7 +163,8 @@ new ResizeObserver(fit).observe(stage);
 function paint(epoch) {
   if (epoch !== generation) return;
   const w = sensor.videoWidth, h = sensor.videoHeight;
-  if (w && h && sensor.readyState >= 2 && !sensor.paused && !stream.getVideoTracks()[0].muted) {
+  const track = stream?.getVideoTracks()[0];
+  if (w && h && sensor.readyState >= 2 && !sensor.paused && track && !track.muted) {
     const changed = !ready || live.width !== w || live.height !== h;
     if (changed) {
       live.width = w;
@@ -149,6 +182,8 @@ function paint(epoch) {
 function stop() {
   generation++;
   ready = false;
+  clearTimeout(startTimer);
+  startTimer = undefined;
   if (animation !== undefined) {
     if (sensor.cancelVideoFrameCallback) sensor.cancelVideoFrameCallback(animation);
     else cancelAnimationFrame(animation);
@@ -178,7 +213,7 @@ async function start() {
     track.onmute = () => { if (epoch === generation) { ready=false; status='unavailable'; render(); } };
     sensor.srcObject = stream;
     const playing = sensor.play();
-    setTimeout(()=>{
+    startTimer = setTimeout(()=>{
       if (epoch === generation && !ready) { status='unavailable'; render(); }
     },4500);
     await playing;
@@ -282,11 +317,12 @@ async function persist(photo) {
   try { await transaction('readwrite',store=>store.add(photo)); }
   catch { photo.memory = true; }
   showLast();
-  notify(temporary ? 'volatile' : reference.shots.size === 1 ? 'align' : 'saved');
+  notify(temporary ? 'volatile' : reference?.shots.size === 1 ? 'align' : 'saved');
 }
 shutter.onclick = async () => {
+  const track = stream?.getVideoTracks()[0];
   if (busy || !ready || !compatible() || live.width !== sensor.videoWidth ||
-      live.height !== sensor.videoHeight || sensor.paused || stream.getVideoTracks()[0].muted) return;
+      live.height !== sensor.videoHeight || sensor.paused || !track || track.muted) return;
   busy = true;
   render();
   try {
@@ -380,7 +416,7 @@ function tiles() {
   controls();
 }
 el('viewer').onclose = ()=>{
-  URL.revokeObjectURL(el('full').src);
+  if (el('full').src?.startsWith('blob:')) URL.revokeObjectURL(el('full').src);
   el('full').removeAttribute('src');
 };
 function openAlbum(shots,notice='') {

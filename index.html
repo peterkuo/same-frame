@@ -7,8 +7,13 @@
   <meta name="theme-color" content="#111315">
   <meta name="description" content="Take turns behind the camera. Match your first shot with a translucent guide. Photos stay on your device.">
   <meta name="apple-mobile-web-app-title" content="Same Frame">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Same Frame">
+  <meta property="og:description" content="Take turns behind the camera. Match your first shot with a translucent guide. Photos stay on your device.">
   <title>Same Frame</title>
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/same-frame/">
+  <meta property="og:image" content="https://peterkuo.github.io/same-frame/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/same-frame/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/same-frame/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/same-frame/?lang=en">
@@ -80,8 +85,8 @@
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="share-app">
-      <button id="shareApp" type="button" data-text="shareApp">Share this tool</button>
-      <span id="shareAppStatus" role="status"></span>
+      <button id="shareApp" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg><span data-text="shareApp">Share this tool</span></button>
+      <span id="shareAppStatus" class="toast" role="status" aria-live="polite"></span>
     </div>
     <section class="pref">
       <h3 data-text="prefs">Preferences</h3>
@@ -139,5 +144,13 @@
     </div>
   </dialog>
   <dialog id="viewer"><form method="dialog"><bdi id="size"></bdi><button id="exit">×</button></form><img id="full" alt=""></dialog>
+  <div id="crashBar" role="alert" hidden>
+    <span data-text="fatalNotice">Something unexpected happened. Your saved photos are untouched.</span>
+    <div class="crash-actions">
+      <button id="fatalReset" type="button" data-text="fatalReset">Reset settings</button>
+      <button id="fatalReload" type="button" data-text="fatalReload">Reload</button>
+      <button id="fatalClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
 </body>
 </html>

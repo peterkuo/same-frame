@@ -66,7 +66,10 @@ const messages = {
     "settingWarning": "This choice applies only until you leave.",
     "shareApp": "Share this tool",
     "shareCopied": "Link copied.",
-    "shareAppFailed": "Unable to share or copy link."
+    "shareAppFailed": "Unable to share or copy link.",
+    "fatalNotice": "Something unexpected happened. Your saved photos are untouched.",
+    "fatalReset": "Reset settings",
+    "fatalReload": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -133,7 +136,10 @@ const messages = {
     "settingWarning": "無法記住設定，這次仍可使用。",
     "shareApp": "分享這個工具",
     "shareCopied": "已複製連結。",
-    "shareAppFailed": "無法分享或複製連結。"
+    "shareAppFailed": "無法分享或複製連結。",
+    "fatalNotice": "發生未預期的錯誤，已儲存的照片不會受影響。",
+    "fatalReset": "重設設定",
+    "fatalReload": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -200,7 +206,10 @@ const messages = {
     "settingWarning": "无法记住设置，仅本次有效。",
     "shareApp": "分享这个工具",
     "shareCopied": "已复制链接。",
-    "shareAppFailed": "无法分享或复制链接。"
+    "shareAppFailed": "无法分享或复制链接。",
+    "fatalNotice": "发生未预期的错误，已保存的照片不会受影响。",
+    "fatalReset": "重设设置",
+    "fatalReload": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -267,7 +276,10 @@ const messages = {
     "settingWarning": "この設定は今回のみ有効です。",
     "shareApp": "このツールを共有",
     "shareCopied": "リンクをコピーしました。",
-    "shareAppFailed": "リンクを共有またはコピーできませんでした。"
+    "shareAppFailed": "リンクを共有またはコピーできませんでした。",
+    "fatalNotice": "予期しないエラーが発生しました。保存済みの写真は残っています。",
+    "fatalReset": "設定をリセット",
+    "fatalReload": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -334,7 +346,10 @@ const messages = {
     "settingWarning": "이 설정은 이번에만 적용됩니다.",
     "shareApp": "이 도구 공유",
     "shareCopied": "링크를 복사했습니다.",
-    "shareAppFailed": "링크를 공유하거나 복사할 수 없습니다."
+    "shareAppFailed": "링크를 공유하거나 복사할 수 없습니다.",
+    "fatalNotice": "예상치 못한 오류가 발생했습니다. 저장된 사진은 그대로 남아 있습니다.",
+    "fatalReset": "설정 초기화",
+    "fatalReload": "새로고침"
   },
   "es": {
     "name": "Español",
@@ -401,7 +416,10 @@ const messages = {
     "settingWarning": "La opción solo se aplica esta vez.",
     "shareApp": "Compartir esta herramienta",
     "shareCopied": "Enlace copiado.",
-    "shareAppFailed": "No se pudo compartir ni copiar el enlace."
+    "shareAppFailed": "No se pudo compartir ni copiar el enlace.",
+    "fatalNotice": "Ocurrió un error inesperado. Tus fotos guardadas siguen intactas.",
+    "fatalReset": "Restablecer ajustes",
+    "fatalReload": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -468,7 +486,10 @@ const messages = {
     "settingWarning": "A opção vale apenas desta vez.",
     "shareApp": "Compartilhar esta ferramenta",
     "shareCopied": "Link copiado.",
-    "shareAppFailed": "Não foi possível compartilhar ou copiar o link."
+    "shareAppFailed": "Não foi possível compartilhar ou copiar o link.",
+    "fatalNotice": "Ocorreu um erro inesperado. Suas fotos salvas continuam intactas.",
+    "fatalReset": "Redefinir ajustes",
+    "fatalReload": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -535,7 +556,10 @@ const messages = {
     "settingWarning": "Ce choix ne vaut que pour cette session.",
     "shareApp": "Partager cet outil",
     "shareCopied": "Lien copié.",
-    "shareAppFailed": "Impossible de partager ou de copier le lien."
+    "shareAppFailed": "Impossible de partager ou de copier le lien.",
+    "fatalNotice": "Une erreur inattendue est survenue. Vos photos enregistrées sont intactes.",
+    "fatalReset": "Réinitialiser",
+    "fatalReload": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -602,7 +626,10 @@ const messages = {
     "settingWarning": "Die Auswahl gilt nur für diese Sitzung.",
     "shareApp": "Dieses Tool teilen",
     "shareCopied": "Link kopiert.",
-    "shareAppFailed": "Link konnte nicht geteilt oder kopiert werden."
+    "shareAppFailed": "Link konnte nicht geteilt oder kopiert werden.",
+    "fatalNotice": "Ein unerwarteter Fehler ist aufgetreten. Deine gespeicherten Fotos bleiben erhalten.",
+    "fatalReset": "Einstellungen zurücksetzen",
+    "fatalReload": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -669,7 +696,10 @@ const messages = {
     "settingWarning": "La scelta vale solo per questa sessione.",
     "shareApp": "Condividi questo strumento",
     "shareCopied": "Link copiato.",
-    "shareAppFailed": "Impossibile condividere o copiare il link."
+    "shareAppFailed": "Impossibile condividere o copiare il link.",
+    "fatalNotice": "Si è verificato un errore imprevisto. Le foto salvate sono al sicuro.",
+    "fatalReset": "Ripristina impostazioni",
+    "fatalReload": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -736,7 +766,10 @@ const messages = {
     "settingWarning": "Настройка действует только в этом сеансе.",
     "shareApp": "Поделиться инструментом",
     "shareCopied": "Ссылка скопирована.",
-    "shareAppFailed": "Не удалось поделиться или скопировать ссылку."
+    "shareAppFailed": "Не удалось поделиться или скопировать ссылку.",
+    "fatalNotice": "Произошла непредвиденная ошибка. Сохранённые фото не пострадали.",
+    "fatalReset": "Сбросить настройки",
+    "fatalReload": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -803,7 +836,10 @@ const messages = {
     "settingWarning": "Bu tercih yalnızca bu oturumda geçerli.",
     "shareApp": "Bu aracı paylaş",
     "shareCopied": "Bağlantı kopyalandı.",
-    "shareAppFailed": "Bağlantı paylaşılamadı veya kopyalanamadı."
+    "shareAppFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
+    "fatalNotice": "Beklenmeyen bir hata oluştu. Kaydedilen fotoğrafların güvende.",
+    "fatalReset": "Ayarları sıfırla",
+    "fatalReload": "Yeniden yükle"
   },
   "ar": {
     "name": "العربية",
@@ -870,7 +906,10 @@ const messages = {
     "settingWarning": "يسري هذا الخيار لهذه الجلسة فقط.",
     "shareApp": "مشاركة هذه الأداة",
     "shareCopied": "تم نسخ الرابط.",
-    "shareAppFailed": "تعذرت مشاركة الرابط أو نسخه."
+    "shareAppFailed": "تعذرت مشاركة الرابط أو نسخه.",
+    "fatalNotice": "حدث خطأ غير متوقع. صورك المحفوظة لم تتأثر.",
+    "fatalReset": "إعادة تعيين الإعدادات",
+    "fatalReload": "إعادة التحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -937,7 +976,10 @@ const messages = {
     "settingWarning": "यह सेटिंग सिर्फ़ इस बार लागू होगी।",
     "shareApp": "यह टूल शेयर करें",
     "shareCopied": "लिंक कॉपी हो गया।",
-    "shareAppFailed": "लिंक शेयर या कॉपी नहीं हो सका।"
+    "shareAppFailed": "लिंक शेयर या कॉपी नहीं हो सका।",
+    "fatalNotice": "कोई अनपेक्षित त्रुटि हुई। आपकी सहेजी गई फ़ोटो सुरक्षित हैं।",
+    "fatalReset": "सेटिंग्स रीसेट करें",
+    "fatalReload": "फिर से लोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1004,7 +1046,10 @@ const messages = {
     "settingWarning": "এই পছন্দ শুধু এবার প্রযোজ্য।",
     "shareApp": "এই টুলটি শেয়ার করুন",
     "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareAppFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।"
+    "shareAppFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
+    "fatalNotice": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনার সংরক্ষিত ছবিগুলো অক্ষত আছে।",
+    "fatalReset": "সেটিংস রিসেট করুন",
+    "fatalReload": "পুনরায় লোড করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1071,7 +1116,10 @@ const messages = {
     "settingWarning": "Pilihan hanya berlaku untuk sesi ini.",
     "shareApp": "Bagikan alat ini",
     "shareCopied": "Tautan disalin.",
-    "shareAppFailed": "Tidak dapat membagikan atau menyalin tautan."
+    "shareAppFailed": "Tidak dapat membagikan atau menyalin tautan.",
+    "fatalNotice": "Terjadi kesalahan tak terduga. Foto yang tersimpan tetap aman.",
+    "fatalReset": "Reset pengaturan",
+    "fatalReload": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1138,7 +1186,10 @@ const messages = {
     "settingWarning": "Lựa chọn chỉ có hiệu lực lần này.",
     "shareApp": "Chia sẻ công cụ này",
     "shareCopied": "Đã sao chép liên kết.",
-    "shareAppFailed": "Không thể chia sẻ hoặc sao chép liên kết."
+    "shareAppFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
+    "fatalNotice": "Đã xảy ra lỗi ngoài ý muốn. Ảnh đã lưu của bạn vẫn an toàn.",
+    "fatalReset": "Đặt lại cài đặt",
+    "fatalReload": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -1205,7 +1256,10 @@ const messages = {
     "settingWarning": "ใช้การตั้งค่านี้ได้เฉพาะครั้งนี้",
     "shareApp": "แชร์เครื่องมือนี้",
     "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareAppFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้"
+    "shareAppFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
+    "fatalNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด รูปภาพที่บันทึกไว้ยังคงอยู่ครบ",
+    "fatalReset": "รีเซ็ตการตั้งค่า",
+    "fatalReload": "โหลดใหม่"
   }
 };
 

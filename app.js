@@ -5,9 +5,84 @@ const language = el('language'), sensor = el('sensor'), live = el('live'), ghost
 const frame = el('frame'), stage = el('stage'), shutter = el('shutter'), album = el('album');
 const context = live.getContext('2d', {alpha:false});
 const storageKey = 'same-frame.language';
+const opacityKey = 'same-frame.opacity';
 const modeKey = 'same-frame.saveMode';
+const prefsKey = 'same-frame.prefs';
+const SCHEMA_VERSION = 1;
 const modes = [...el('saveMode').querySelectorAll('input')];
-let saveMode = 'later';
+
+function readStore(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch { return null; }
+}
+function writeStore(key, value) {
+  try {
+    if (value === null || value === undefined) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, String(value));
+    }
+    return true;
+  } catch { return false; }
+}
+
+// Keep a gentle escape hatch when unexpected errors occur without touching saved photos.
+const crashBar = el('crashBar');
+function showCrash() {
+  if (crashBar) crashBar.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (event?.filename && !event.filename.startsWith(location.origin) && location.protocol !== 'file:') return;
+  showCrash();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (event?.reason?.name === 'AbortError') return;
+  showCrash();
+});
+el('fatalReset').onclick = () => {
+  for (const key of [prefsKey, storageKey, opacityKey, modeKey]) writeStore(key, null);
+  history.go(0);
+};
+el('fatalReload').onclick = () => history.go(0);
+el('fatalClose').onclick = () => { crashBar.hidden = true; };
+
+function loadPrefs() {
+  let data = null;
+  const raw = readStore(prefsKey);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed;
+    } catch { data = null; }
+  }
+  const lang = matchLanguage(data?.language) || matchLanguage(readStore(storageKey));
+  const opValue = Number(data?.opacity ?? readStore(opacityKey));
+  const opValid = Number.isFinite(opValue) && opValue >= 5 && opValue <= 90;
+  const modeValue = data?.saveMode ?? readStore(modeKey);
+  const modeValid = modes.some(input => input.value === modeValue);
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    language: lang || null,
+    opacity: opValid ? opValue : 30,
+    saveMode: modeValid ? modeValue : 'later'
+  };
+}
+function savePrefs(patch = {}) {
+  const next = {
+    schemaVersion: SCHEMA_VERSION,
+    language: choice || null,
+    opacity: Number(el('opacity').value),
+    saveMode,
+    ...patch
+  };
+  let ok = writeStore(prefsKey, JSON.stringify(next));
+  ok = writeStore(storageKey, next.language) && ok;
+  ok = writeStore(opacityKey, next.opacity) && ok;
+  ok = writeStore(modeKey, next.saveMode) && ok;
+  return ok;
+}
+
 const url = new URL(location.href);
 const fromDirectory = url.searchParams.get('from') === 'webApps';
 if (fromDirectory && url.protocol !== 'file:') {
@@ -15,31 +90,47 @@ if (fromDirectory && url.protocol !== 'file:') {
   url.searchParams.delete('__launch');
   history.replaceState(null,'',url);
 }
-let choice = matchLanguage(url.searchParams.get('lang'));
-try {
-  choice ||= matchLanguage(localStorage.getItem(storageKey));
-  const value = Number(localStorage.getItem('same-frame.opacity'));
-  if (value >= 5 && value <= 90) el('opacity').value = value;
-  const savedMode = localStorage.getItem(modeKey);
-  if (modes.some(input=>input.value === savedMode)) saveMode = savedMode;
-} catch {}
+const initialPrefs = loadPrefs();
+let saveMode = initialPrefs.saveMode;
+let choice = matchLanguage(url.searchParams.get('lang')) || initialPrefs.language;
+el('opacity').value = initialPrefs.opacity;
 for (const input of modes) input.checked = input.value === saveMode;
-el('saveMode').onchange = event=>{
+el('saveMode').onchange = event => {
   saveMode = event.target.value;
-  try {
-    localStorage.setItem(modeKey,saveMode);
-    el('settingWarning').hidden = true;
-  } catch { el('settingWarning').hidden = false; }
+  el('settingWarning').hidden = savePrefs({saveMode});
 };
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, t] of Object.entries(messages)) language.add(new Option(t.name,code));
 
 let t, status = 'starting', reference = null, busy = false, peek = null, temporary = false;
-let hint = '', timer, startTimer, animation, generation = 0, stream, ready = false;
+let hint = '', timer, startTimer, toastTimer, animation, generation = 0, stream, ready = false;
 const photos = [], selected = new Set();
 let exporting = false;
 function hasWork() { return busy || !!reference || !!photos.length || exporting; }
+
+function clearToast() {
+  clearTimeout(toastTimer);
+  const statusEl = el('shareAppStatus');
+  statusEl.classList.remove('visible','error');
+  statusEl.textContent = '';
+}
+function showToast(text, isError = false) {
+  clearTimeout(toastTimer);
+  const statusEl = el('shareAppStatus');
+  statusEl.textContent = text;
+  statusEl.classList.toggle('error', isError);
+  statusEl.classList.add('visible');
+  toastTimer = setTimeout(() => {
+    statusEl.classList.remove('visible');
+    toastTimer = setTimeout(() => {
+      if (!statusEl.classList.contains('visible')) {
+        statusEl.textContent = '';
+        statusEl.classList.remove('error');
+      }
+    }, 220);
+  }, 1800);
+}
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages,navigator.language);
@@ -59,21 +150,18 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const [id,key] of Object.entries({language:'language',help:'help',close:'close',back:'close',exit:'close',
-    reset:'reset',shutter:'shoot',roll:'album',remove:'remove',viewer:'album'})) {
+    fatalClose:'close',reset:'reset',shutter:'shoot',roll:'album',remove:'remove',viewer:'album'})) {
     el(id).setAttribute('aria-label',t[key]);
     el(id).title = t[key];
   }
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   el('moreApps').setAttribute('href','https://peterkuo.github.io/webApps/?lang='+code);
-  el('shareAppStatus').textContent = '';
+  clearToast();
   render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey,choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  el('settingWarning').hidden = savePrefs({language:choice || null});
   if (location.protocol !== 'file:') {
     const current = new URL(location.href);
     current.searchParams.delete('lang');
@@ -82,23 +170,23 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => { el('shareAppStatus').textContent = ''; el('info').showModal(); };
+el('help').onclick = () => { clearToast(); el('info').showModal(); };
+el('info').addEventListener('close', clearToast);
 el('shareApp').onclick = async () => {
-  const statusEl = el('shareAppStatus');
-  statusEl.textContent = '';
+  clearToast();
   const shareUrl = 'https://peterkuo.github.io/same-frame/?lang=' + document.documentElement.lang;
   if (navigator.share) {
     try {
       await navigator.share({ title: t.title, url: shareUrl });
       return;
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (error?.name === 'AbortError') return;
     }
   }
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(shareUrl);
-      statusEl.textContent = t.shareCopied;
+      showToast(t.shareCopied);
       return;
     }
   } catch {}
@@ -111,8 +199,8 @@ el('shareApp').onclick = async () => {
     box.select();
     const ok = document.execCommand('copy');
     box.remove();
-    statusEl.textContent = ok ? t.shareCopied : t.shareAppFailed;
-  } catch { statusEl.textContent = t.shareAppFailed; }
+    showToast(ok ? t.shareCopied : t.shareAppFailed, !ok);
+  } catch { showToast(t.shareAppFailed, true); }
 };
 function opacity() {
   ghost.style.opacity = Number(el('opacity').value)/100;
@@ -120,7 +208,9 @@ function opacity() {
 }
 el('opacity').oninput = opacity;
 el('opacity').onchange = () => {
-  try { localStorage.setItem('same-frame.opacity',el('opacity').value); } catch { notify('failed'); }
+  const ok = savePrefs({opacity:Number(el('opacity').value)});
+  el('settingWarning').hidden = ok;
+  if (!ok) notify('failed');
 };
 opacity();
 
@@ -152,6 +242,7 @@ function render() {
   el('hint').textContent = mismatch ? t.rotate : hint ? t[hint] : temporary ? t.volatile : ready && reference ? t.align : '';
 }
 function fit() {
+  if (!live.width || !live.height) return;
   const scale = Math.min(stage.clientWidth/live.width,stage.clientHeight/live.height);
   frame.style.width = live.width*scale+'px';
   frame.style.height = live.height*scale+'px';
@@ -209,6 +300,7 @@ async function start() {
     if (epoch !== generation) { result.getTracks().forEach(track=>track.stop()); return; }
     stream = result;
     const [track] = stream.getVideoTracks();
+    if (!track) { status='unavailable'; stop(); return; }
     track.onended = () => { if (epoch === generation) { status='unavailable'; stop(); } };
     track.onmute = () => { if (epoch === generation) { ready=false; status='unavailable'; render(); } };
     sensor.srcObject = stream;
@@ -221,7 +313,7 @@ async function start() {
     paint(epoch);
   } catch (error) {
     if (epoch !== generation) return;
-    status = error.name === 'NotAllowedError' ? 'denied' : 'unavailable';
+    status = error?.name === 'NotAllowedError' ? 'denied' : 'unavailable';
     stop();
   }
 }
@@ -263,6 +355,12 @@ el('reset').onclick = async () => {
   finally { busy = false; render(); }
 };
 document.addEventListener('keydown',e=>{
+  const targetTag = e.target?.tagName;
+  if (targetTag === 'INPUT' || targetTag === 'SELECT' || targetTag === 'TEXTAREA') return;
+  if (e.key === '?' && !e.altKey && !e.ctrlKey && !e.metaKey && !document.querySelector('dialog[open]') && !busy) {
+    e.preventDefault(); el('help').click();
+    return;
+  }
   if (e.code==='Space' && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey &&
       e.target === document.body && !document.querySelector('dialog[open]')) {
     e.preventDefault(); shutter.click();
@@ -346,7 +444,7 @@ shutter.onclick = async () => {
       ghost.setAttribute('src',path);
     }
     reference.shots.add(id);
-    // Start the write, but don't wait for IndexedDB before using the shutter gesture.
+    // Start the write, but don't wait for the local database before using the shutter gesture.
     const writing = persist(photo);
     if (saveMode === 'each' && epoch === generation && !document.hidden) {
       await Promise.all([writing,promptSave([photo],writing)]);
@@ -370,7 +468,7 @@ async function promptSave(shots,writing) {
       return; // The OS does not report whether the user saved a copy.
     }
   } catch (error) {
-    if (error.name === 'AbortError') return;
+    if (error?.name === 'AbortError') return;
   }
   // Permission expired or this browser cannot share these files. Keep the selection.
   await writing;
@@ -500,7 +598,7 @@ function exportShots(share) {
         link.remove();
         setTimeout(()=>URL.revokeObjectURL(path),60000);
       }
-    } catch(error) { if (error.name !== 'AbortError') el('notice').textContent = t.failed; }
+    } catch(error) { if (error?.name !== 'AbortError') el('notice').textContent = t.failed; }
     finally { exporting=false; controls(); }
   };
 }

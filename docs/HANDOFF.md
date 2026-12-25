@@ -1,5 +1,30 @@
 # 換你拍 Same Frame 交接
 
+## v005 R2 規範升級、防禦性前端、UI 打磨與 CI
+
+2026-12-25 依最新 `webapp-kit` 規範（`d6540e5`）完成全面升級、UI 打磨、封存 `v004` 與 CI 補齊，基準為已推送的 `v004`（`5586a2d`）。
+
+- **防禦性前端與穩定性（`app.js`、`index.html`、`locales.js`）**：
+  - `localStorage` 讀寫統一經 `readStore`／`writeStore`（全包 `try/catch` 且逐鍵呼叫以相容 `history.mjs` 隔離轉換），新增 `same-frame.prefs`（`schemaVersion: 1`）並與既有平鋪鍵雙軌相容；讀到損毀 JSON 安全降級預設值不白屏。
+  - 新增全域 `window.onerror` 與 `unhandledrejection`（忽略 `AbortError`）逃生出口 `#crashBar`（18 語系：`fatalNotice`／`fatalReset`／`fatalReload`），提供 ≥ 44×44px「重設設定」（僅清偏好鍵、絕不刪 IndexedDB 照片）、「重新載入」（`history.go(0)` 相容 `offline.html`）與關閉鍵。
+  - 補強防呆：`start()` 補空視訊軌道守衛、`fit()` 補零尺寸守衛、`#opacity.onchange` 寫入失敗同步顯示 `#settingWarning`、分享／匯出錯誤比對改 `error?.name === 'AbortError'`。
+- **系列一致性與 UI／互動打磨（`style.css`、`index.html`、`app.js`）**：
+  - 補齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`），維持原有深色相機美學與 WCAG AA/AAA 對比。
+  - `#shareApp`（R053，維持置於「？」說明頁頂端 `help-top`）補分享 SVG 圖示並改用不擠動版面的浮動膠囊 Toast（`#shareAppStatus.toast`，約 1.8 秒自動淡出）。
+  - 統一快捷鍵：`?` 開說明、`Esc` 關彈窗（原生 `<dialog>`）、`Ctrl/⌘+S` 下載離線單檔、`Space` 拍照。
+  - 補齊 Open Graph（`og:type`、`og:title`、`og:description`，以及線上版 `og:url`／`og:image`）。
+  - 升級 `prefers-reduced-motion: reduce`、`:focus-visible`、桌機 `@media (hover: hover)` 微回饋、`#opacity`／`.tile label`／`summary`／`footer a`／`#pastVersions a` 皆 ≥ 44×44px，並優化歷史版本按鈕與對話框陰影層次。
+- **文件與自動化 CI**：
+  - `docs/KNOWLEDGE.md` 升級為四層黃金結構並精簡壓縮（≤ 150 行）。
+  - 新增 `tools/smoke.mjs`、`tools/preview.mjs` 匯出 `isAllowedPreviewFile` 並加上主程式守衛，以及 `.github/workflows/verify.yml`（push/PR 自動跑 `tools/verify.mjs`＋無頭 Playwright 煙霧測試＋線上 Pages 巡檢）。
+  - `tools/verify.mjs` 新增 R2 防禦底線、OG、Design Tokens、reduced motion 與 CI 靜態檢查（共 19 項）。
+- **驗收與封存**：
+  - 透過 `node tools/prepare-preview.mjs` 編為 `v005` 並重建 `offline.html`；透過 `node tools/history.mjs 5586a2d665a016f5618b5134e913916e4974b80d` 封存 `v004` 至 `history/v004.html` 並更新 `history/index.json`；驗證 `v005` 亦通過 `fixedHTML()` 封存自檢。
+  - `node --test tools/verify.mjs` **19/19 PASS**；暫存 Edge CDP 無頭測試通過桌面 `1280×800`、手機 `390×844`、橫向 `844×390`、RTL `ar`、損毀 JSON 降級、`?`/`Esc`/`Ctrl+S`、R053 浮動 Toast（0 位移、1.8s 淡出）、歷史展開 `v004..v001`、拍攝與 `schemaVersion: 1` 重載還原、`#crashBar` 觸發與關閉、`file://` 離線單檔，0 `console.error`/`pageerror`/失敗請求、0 溢位。
+- **未修改與待辦**：
+  - 本輪未修改 `webApps` 公開清單（交由協調者統一批次同步）；`same-frame` 非 Beta 試作版。
+  - 既有待實機：iPhone HTTPS Safari／主畫面連拍、重新構圖、多張分享、取消、直橫向與回前景；待 GitHub Actions 首次執行確認綠燈。
+
 ## v004 R053 說明頁頂端分享鍵、穩定性防禦與規範快照同步
 
 2026-12-25 依專家判斷完成不影響主相機流程的穩定性補強與 R053 補齊，基準為已推送的 v003（`93beb86`）。

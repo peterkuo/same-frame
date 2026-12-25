@@ -337,3 +337,23 @@ test('official discovery links cover each supported locale and stay out of offli
   for (const url of links) assert.ok(page.includes('href="'+url+'"'));
   assert.ok(!read('offline.html').includes('rel="alternate"'));
 });
+
+test('R2 defensive baseline, design tokens, Open Graph, reduced motion and CI', () => {
+  const page = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  for (const prop of ['og:type', 'og:title', 'og:description']) {
+    assert.match(page, new RegExp(`property="${prop}"\\s+content="[^"]+"`));
+  }
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:44px']) {
+    assert.ok(css.includes(token), 'missing token ' + token);
+  }
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(app, /schemaVersion/);
+  assert.match(app, /addEventListener\('error'/);
+  assert.match(app, /addEventListener\('unhandledrejection'/);
+  assert.match(page, /id="crashBar"/);
+  assert.ok(existsSync('.github/workflows/verify.yml'));
+  assert.ok(existsSync('tools/smoke.mjs'));
+});

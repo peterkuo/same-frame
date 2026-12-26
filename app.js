@@ -104,9 +104,9 @@ language.add(new Option('', 'auto'));
 for (const [code, t] of Object.entries(messages)) language.add(new Option(t.name,code));
 
 let t, status = 'starting', reference = null, busy = false, peek = null, temporary = false;
-let hint = '', timer, startTimer, toastTimer, animation, generation = 0, stream, ready = false;
+let hint = '', timer, startTimer, toastTimer, armTimer, viewerArmTimer, animation, generation = 0, stream, ready = false;
 const photos = [], selected = new Set();
-let exporting = false;
+let exporting = false, armedDelete = false, viewerArmed = false, viewerPhotoId = null;
 function hasWork() { return busy || !!reference || !!photos.length || exporting; }
 
 function clearToast() {
@@ -150,7 +150,8 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const [id,key] of Object.entries({language:'language',help:'help',close:'close',back:'close',exit:'close',
-    fatalClose:'close',reset:'reset',shutter:'shoot',roll:'album',remove:'remove',viewer:'album'})) {
+    fatalClose:'close',reset:'reset',shutter:'shoot',roll:'album',remove:'remove',viewer:'album',
+    prevPhoto:'prevPhoto',nextPhoto:'nextPhoto',viewerRemove:'remove'})) {
     el(id).setAttribute('aria-label',t[key]);
     el(id).title = t[key];
   }
@@ -239,7 +240,7 @@ function render() {
   el('total').hidden = !photos.length;
   el('total').textContent = photos.length;
   el('last').hidden = !photos.length;
-  el('hint').textContent = mismatch ? t.rotate : hint ? t[hint] : temporary ? t.volatile : ready && reference ? t.align : '';
+  el('hint').textContent = mismatch ? t.rotate : hint ? t[hint] : temporary ? t.volatile : ready ? (reference ? t.align : t.firstShot) : '';
 }
 function fit() {
   if (!live.width || !live.height) return;
@@ -357,6 +358,11 @@ el('reset').onclick = async () => {
 document.addEventListener('keydown',e=>{
   const targetTag = e.target?.tagName;
   if (targetTag === 'INPUT' || targetTag === 'SELECT' || targetTag === 'TEXTAREA') return;
+  if (el('viewer').open) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewer(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepViewer(1); }
+    return;
+  }
   if (e.key === '?' && !e.altKey && !e.ctrlKey && !e.metaKey && !document.querySelector('dialog[open]') && !busy) {
     e.preventDefault(); el('help').click();
     return;
@@ -453,8 +459,23 @@ shutter.onclick = async () => {
   finally { busy = false; render(); }
 };
 
-function fileOf(photo) {
-  return new File([photo.blob],'same-frame-'+photo.id+'.jpg',{type:'image/jpeg'});
+function formatStamp(ms) {
+  const d = new Date(Number.isFinite(ms) ? ms : Date.now());
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+}
+function fileOf(photo, suffix = '') {
+  const ts = Number(String(photo.id).split('-')[0]);
+  return new File([photo.blob],'same-frame-'+formatStamp(ts)+suffix+'.jpg',{type:'image/jpeg'});
+}
+function filesOf(list) {
+  const seen = new Map();
+  return list.map(photo => {
+    const base = formatStamp(Number(String(photo.id).split('-')[0]));
+    const count = (seen.get(base) || 0) + 1;
+    seen.set(base, count);
+    return fileOf(photo, count > 1 ? '-'+String(count).padStart(2,'0') : '');
+  });
 }
 function supportsFiles(files) {
   try { return !!navigator.share && !!navigator.canShare?.({files}); }
@@ -462,7 +483,7 @@ function supportsFiles(files) {
 }
 async function promptSave(shots,writing) {
   try {
-    const files = shots.map(fileOf);
+    const files = filesOf(shots);
     if (supportsFiles(files)) {
       await navigator.share({files});
       return; // The OS does not report whether the user saved a copy.
@@ -475,48 +496,98 @@ async function promptSave(shots,writing) {
   openAlbum(shots,t.shareFallback);
 }
 const chosen = ()=>photos.filter(p=>selected.has(p.id));
+const orderedPhotos = ()=>[...photos].reverse();
+
+function disarmRemove() {
+  clearTimeout(armTimer);
+  armedDelete = false;
+  el('remove').classList.remove('armed');
+  el('removeText').textContent = '';
+}
+function disarmViewerRemove() {
+  clearTimeout(viewerArmTimer);
+  viewerArmed = false;
+  el('viewerRemove').classList.remove('armed');
+  el('viewerRemoveText').textContent = '';
+}
 function controls() {
   el('all').textContent = selected.size === photos.length ? t.none : t.all;
   el('selected').textContent = selected.size+' / '+photos.length;
   for (const key of ['save','remove','share']) el(key).disabled = !selected.size || exporting;
   el('all').disabled = exporting;
   el('save').textContent = t.save+(selected.size > 1 ? ' · ZIP' : '');
-  el('share').hidden = selected.size ? !supportsFiles(chosen().map(fileOf)) : !navigator.share || !navigator.canShare;
+  el('share').hidden = selected.size ? !supportsFiles(filesOf(chosen())) : !navigator.share || !navigator.canShare;
+  if (!selected.size) disarmRemove();
+}
+function renderViewer(photo) {
+  disarmViewerRemove();
+  const list = orderedPhotos();
+  const idx = list.findIndex(p=>p.id === photo.id);
+  if (idx === -1) { el('viewer').close(); return; }
+  viewerPhotoId = photo.id;
+  if (el('full').src?.startsWith('blob:')) URL.revokeObjectURL(el('full').src);
+  el('full').setAttribute('src',URL.createObjectURL(photo.blob));
+  el('viewerPos').textContent = (idx+1)+' / '+list.length;
+  el('size').textContent = photo.width+' × '+photo.height;
+  el('prevPhoto').disabled = idx <= 0 || exporting;
+  el('nextPhoto').disabled = idx >= list.length - 1 || exporting;
+  el('viewerSave').disabled = exporting;
+  el('viewerRemove').disabled = exporting;
+  el('viewerShare').hidden = !supportsFiles([fileOf(photo)]);
+  el('viewerShare').disabled = exporting;
+}
+function openViewer(photo) {
+  renderViewer(photo);
+  if (!el('viewer').open) el('viewer').showModal();
+}
+function stepViewer(delta) {
+  const list = orderedPhotos();
+  const idx = list.findIndex(p=>p.id === viewerPhotoId);
+  const next = list[idx + delta];
+  if (next) renderViewer(next);
 }
 function tiles() {
+  disarmRemove();
   el('photos').replaceChildren();
   for (const [i,photo] of photos.entries()) {
     const item = document.createElement('div');
     item.className = 'tile';
     const button = document.createElement('button');
+    button.type = 'button';
     const image = new Image();
     image.setAttribute('src',photo.thumb);
     image.alt = t.album+' '+(i+1);
     button.append(image);
-    button.onclick = ()=>{
-      el('size').textContent = photo.width+' × '+photo.height;
-      el('full').setAttribute('src',URL.createObjectURL(photo.blob));
-      el('viewer').showModal();
-    };
+    button.onclick = ()=>openViewer(photo);
     const label = document.createElement('label');
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.checked = selected.has(photo.id);
     box.setAttribute('aria-label',image.alt);
     box.onchange = ()=>{
+      disarmRemove();
       if (box.checked) selected.add(photo.id); else selected.delete(photo.id);
       controls();
     };
     label.append(box);
     item.append(button,label);
+    if (photo.id === reference?.id) {
+      const badge = document.createElement('span');
+      badge.className = 'ref-badge';
+      badge.textContent = t.guideBadge;
+      item.append(badge);
+    }
     el('photos').prepend(item);
   }
   controls();
 }
 el('viewer').onclose = ()=>{
+  disarmViewerRemove();
+  viewerPhotoId = null;
   if (el('full').src?.startsWith('blob:')) URL.revokeObjectURL(el('full').src);
   el('full').removeAttribute('src');
 };
+album.onclose = disarmRemove;
 function openAlbum(shots,notice='') {
   selected.clear();
   for (const photo of shots) selected.add(photo.id);
@@ -527,28 +598,87 @@ function openAlbum(shots,notice='') {
 }
 el('roll').onclick = ()=>openAlbum(photos.slice(-1));
 el('all').onclick = ()=>{
+  disarmRemove();
   if (selected.size === photos.length) selected.clear();
   else for (const p of photos) selected.add(p.id);
   tiles();
 };
-el('remove').onclick = async ()=>{
-  if (!selected.size || !confirm(t.confirm+' ('+selected.size+')')) return;
-  const deleting = chosen();
+async function deletePhotos(deleting) {
+  if (!deleting.length || exporting) return false;
   exporting = true; controls();
+  let removedGuide = false;
   try {
     if (deleting.some(p=>!p.memory)) await transaction('readwrite',store=>{
       for (const p of deleting) if (!p.memory) store.delete(p.id);
     });
     for (const photo of deleting) {
-      photos.splice(photos.indexOf(photo),1);
-      if (photo.id === reference?.id) clearGuide();
+      const idx = photos.indexOf(photo);
+      if (idx !== -1) photos.splice(idx,1);
+      selected.delete(photo.id);
+      if (photo.id === reference?.id) { clearGuide(); removedGuide = true; }
     }
-    selected.clear();
     showLast();
-    if (!photos.length) album.close();
-    else tiles();
-  } catch { el('notice').textContent = t.failed; }
-  finally { exporting=false; controls(); }
+    if (removedGuide) el('notice').textContent = t.guideRemoved;
+    return true;
+  } catch {
+    el('notice').textContent = t.failed;
+    return false;
+  } finally {
+    exporting = false;
+    controls();
+  }
+}
+el('remove').onclick = async ()=>{
+  if (!selected.size || exporting) return;
+  if (!armedDelete) {
+    armedDelete = true;
+    el('remove').classList.add('armed');
+    el('removeText').textContent = t.confirmRemove+' ('+selected.size+')';
+    clearTimeout(armTimer);
+    armTimer = setTimeout(disarmRemove, 3500);
+    return;
+  }
+  disarmRemove();
+  const ok = await deletePhotos(chosen());
+  if (!ok) return;
+  if (!photos.length) album.close();
+  else tiles();
+};
+el('prevPhoto').onclick = ()=>stepViewer(-1);
+el('nextPhoto').onclick = ()=>stepViewer(1);
+el('viewerSave').onclick = async ()=>{
+  const photo = photos.find(p=>p.id === viewerPhotoId);
+  if (photo) await runExport([photo], false);
+};
+el('viewerShare').onclick = async ()=>{
+  const photo = photos.find(p=>p.id === viewerPhotoId);
+  if (photo) await runExport([photo], true);
+};
+el('viewerRemove').onclick = async ()=>{
+  const list = orderedPhotos();
+  const idx = list.findIndex(p=>p.id === viewerPhotoId);
+  const photo = list[idx];
+  if (!photo || exporting) return;
+  if (!viewerArmed) {
+    viewerArmed = true;
+    el('viewerRemove').classList.add('armed');
+    el('viewerRemoveText').textContent = t.confirmRemove;
+    clearTimeout(viewerArmTimer);
+    viewerArmTimer = setTimeout(disarmViewerRemove, 3500);
+    return;
+  }
+  disarmViewerRemove();
+  const nextTarget = list[idx + 1] || list[idx - 1] || null;
+  const ok = await deletePhotos([photo]);
+  if (!ok) return;
+  if (!photos.length) {
+    el('viewer').close();
+    album.close();
+  } else {
+    tiles();
+    if (nextTarget) renderViewer(nextTarget);
+    else el('viewer').close();
+  }
 };
 
 // Store JPEGs without recompressing. A single ZIP also avoids multi-download prompts.
@@ -579,28 +709,29 @@ async function pack(files) {
   const end = words(0x4b50,0x0605,0,0,files.length,files.length,...dword(length),...dword(offset),0);
   return new Blob([...chunks,...directory,end],{type:'application/zip'});
 }
+async function runExport(list, share) {
+  if (exporting || !list.length) return;
+  exporting = true; controls();
+  el('notice').textContent = '';
+  try {
+    const files = filesOf(list);
+    if (share) await navigator.share({files});
+    else {
+      const blob = files.length === 1 ? files[0] : await pack(files);
+      const path = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href',path);
+      link.download = blob.name || 'same-frame-'+formatStamp(Date.now())+'.zip';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(path),60000);
+    }
+  } catch(error) { if (error?.name !== 'AbortError') el('notice').textContent = t.failed; }
+  finally { exporting = false; controls(); }
+}
 function exportShots(share) {
-  return async ()=>{
-    if (exporting || !selected.size) return;
-    exporting=true; controls();
-    el('notice').textContent = '';
-    try {
-      const files = chosen().map(fileOf);
-      if (share) await navigator.share({files});
-      else {
-        const blob = files.length === 1 ? files[0] : await pack(files);
-        const path = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.setAttribute('href',path);
-        link.download = blob.name || 'same-frame-'+Date.now()+'.zip';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(()=>URL.revokeObjectURL(path),60000);
-      }
-    } catch(error) { if (error?.name !== 'AbortError') el('notice').textContent = t.failed; }
-    finally { exporting=false; controls(); }
-  };
+  return ()=>runExport(chosen(), share);
 }
 el('save').onclick = exportShots(false);
 el('share').onclick = exportShots(true);

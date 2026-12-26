@@ -51,8 +51,7 @@
     <header>
       <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="3"/><path d="M7 7V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-1"/><circle cx="10" cy="14" r="3"/></svg><strong data-text="title">Same Frame</strong></div>
       <small dir="ltr"><span id="version"></span> by TaiOne</small>
-      <div class="tools"><label class="lang"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select id="language" aria-label="Language"></select></label>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button></div>
+      <div class="tools"><button id="help" aria-label="Help" aria-haspopup="dialog">?</button></div>
     </header>
     <section id="stage">
       <video id="sensor" autoplay muted playsinline aria-hidden="true"></video>
@@ -70,12 +69,18 @@
     <div id="hint" role="status" dir="auto"></div>
     <div class="deck" dir="ltr">
       <div class="keys">
-        <button id="roll" aria-haspopup="dialog" disabled>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
-          <img id="last" alt="" hidden><b id="total" hidden></b>
-        </button>
+        <div class="key-wrap">
+          <button id="roll" aria-haspopup="dialog" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
+            <img id="last" alt="" hidden><b id="total" hidden></b>
+          </button>
+          <span class="key-label" data-text="album" aria-hidden="true">Photos</span>
+        </div>
         <button id="shutter" disabled></button>
-        <button id="reset" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></svg></button>
+        <div class="key-wrap">
+          <button id="reset" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><path d="M12 8v8M8 12h8"/></svg></button>
+          <span class="key-label" data-text="reset" aria-hidden="true">New frame</span>
+        </div>
       </div>
     </div>
   </main>
@@ -99,6 +104,10 @@
         <label><input type="radio" name="saveMode" value="group"><span data-text="saveGroup">After each set</span></label>
       </fieldset>
       <p id="saveGuide" data-text="saveGuide"></p>
+      <div class="lang-row">
+        <label for="language"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span data-text="language">Language</span></label>
+        <select id="language" aria-label="Language"></select>
+      </div>
       <p id="settingWarning" data-text="settingWarning" role="status" hidden></p>
     </section>
     <p><strong data-text="shoot"></strong> · <span data-text="how"></span></p>
@@ -108,11 +117,14 @@
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="same-frame.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
+    <details id="offlineSection" class="fold">
+      <summary data-text="offlineTitle">Offline HTML</summary>
+      <a id="offline" href="./offline.html" download="same-frame.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+    </details>
+    <details id="versions" class="fold">
       <summary data-text="pastTitle">Version history</summary>
       <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
@@ -120,10 +132,13 @@
       <ul id="pastVersions"></ul>
       <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
     </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <details id="installGuide" class="fold">
+      <summary data-text="installTitle">Add to Home Screen</summary>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+    </details>
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>
@@ -138,12 +153,29 @@
     <div id="photos"></div>
     <div id="actions">
       <span id="notice" role="status"></span>
-      <button id="remove"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
-      <button id="save" data-text="save"></button>
-      <button id="share" data-text="share"></button>
+      <button id="remove" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span id="removeText"></span></button>
+      <button id="save" type="button" data-text="save"></button>
+      <button id="share" type="button" data-text="share"></button>
     </div>
   </dialog>
-  <dialog id="viewer"><form method="dialog"><bdi id="size"></bdi><button id="exit">×</button></form><img id="full" alt=""></dialog>
+  <dialog id="viewer">
+    <form method="dialog">
+      <div class="viewer-meta"><bdi id="viewerPos" dir="ltr"></bdi><bdi id="size" dir="ltr"></bdi></div>
+      <button id="exit">×</button>
+    </form>
+    <div class="viewer-stage"><img id="full" alt=""></div>
+    <div id="viewerActions">
+      <div class="viewer-nav">
+        <button id="prevPhoto" type="button" aria-label="Previous photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button id="nextPhoto" type="button" aria-label="Next photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <div class="viewer-ops">
+        <button id="viewerRemove" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span id="viewerRemoveText"></span></button>
+        <button id="viewerSave" type="button" data-text="save">Download</button>
+        <button id="viewerShare" type="button" data-text="share">Share</button>
+      </div>
+    </div>
+  </dialog>
   <div id="crashBar" role="alert" hidden>
     <span data-text="fatalNotice">Something unexpected happened. Your saved photos are untouched.</span>
     <div class="crash-actions">

@@ -357,3 +357,15 @@ test('R2 defensive baseline, design tokens, Open Graph, reduced motion and CI', 
   assert.ok(existsSync('.github/workflows/verify.yml'));
   assert.ok(existsSync('tools/smoke.mjs'));
 });
+
+test('v006 review fixes: pre-shot hint, non-flip reset, viewer actions, inline confirm and clean header', () => {
+  const page = read('index.html');
+  const app = read('app.js');
+  assert.doesNotMatch(app, /\bconfirm\s*\(/);
+  assert.match(app, /t\.firstShot/);
+  assert.match(app, /function formatStamp/);
+  assert.doesNotMatch(page.split('</header>')[0], /id="language"/);
+  assert.match(page, /<section class="pref">[\s\S]*?id="language"[\s\S]*?<\/section>/);
+  assert.match(page, /id="viewer"[\s\S]*?id="prevPhoto"[\s\S]*?id="nextPhoto"[\s\S]*?id="viewerRemove"[\s\S]*?id="viewerSave"/);
+  assert.match(page, /class="key-label"[^>]*data-text="reset"/);
+});

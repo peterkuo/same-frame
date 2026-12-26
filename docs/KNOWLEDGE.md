@@ -54,3 +54,4 @@
 > 日常討論拍板、解坑、換題、收尾或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。
 
 - `2026-12-25`｜v005 R2 規範升級、UI 打磨與 CI｜完成四層 `KNOWLEDGE.md`、`localStorage` `schemaVersion: 1` 安全包裝與損毀 JSON 降級、`window.onerror`/`unhandledrejection` 逃生條（`#crashBar`，18 語系）、CSS Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、觸控目標 ≥44px、OG meta、不擠版 1.8s 浮動 Toast、`?`/`Esc`/`Ctrl+S` 快捷鍵、視覺層次打磨、`.github/workflows/verify.yml`＋`tools/smoke.mjs`；封存 `v004` 至 `history/v004.html`（暫不動 `webApps`，由協調者同步）；iPhone HTTPS 實機測試維持待辦。
+- `2026-12-26`｜v006 REVIEW.md Top 3 與互動閉環修繕｜補上拍前引導（`firstShot`）與疊圖長按暫隱提示（`align`）、`#reset` 換成新取景框 SVG 並加 `.key-label` 微字標、`#viewer` 補齊上下張／下載／分享／內嵌刪除、`#album` 加基準角標並以兩段式內嵌確認取代原生 `confirm()`、檔名改可讀時間戳記、`#language` 收進 `#info` 的 `.pref` 且折疊離線與安裝說明、`#shareApp` 改低調幽靈樣式；封存 `v005` 至 `history/v005.html`（20/20 verify、lint 0/0、smoke 5/5）。

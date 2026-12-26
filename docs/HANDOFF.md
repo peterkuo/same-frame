@@ -1,5 +1,25 @@
 # 換你拍 Same Frame 交接
 
+## v006 REVIEW.md Top 3 與 UX 閉環修繕
+
+2026-12-26 依 `docs/REVIEW.md` 完成 Top 3 高槓桿升級與互動閉環修繕，基準為已推送的 `v005`（`bad2170`）。
+
+- **Top 1 拍前引導與消除 `#reset` 翻轉鏡頭誤會（`index.html`、`style.css`、`app.js`、`locales.js`）**：
+  - `render()` 於相機就緒且尚無基準參考圖時，在 `#hint` 顯示拍前引導（`firstShot`：「先拍第一張作為對位底圖」）；進入對位狀態後合併提示長按暫隱底圖（`align`：「對準背景再拍・長按畫面暫隱底圖」），全 18 語系同步。
+  - 將 `#reset` 的單一循環箭頭改為語意明確的「新取景框（四角框線＋十字）」SVG，並為 `#roll` 與 `#reset` 加上極簡微字標（`.key-label`：「照片」／「重新構圖」），手機端一眼看懂不誤認切換前後鏡頭。
+- **Top 2 `#viewer` 單張閉環、內嵌兩段式刪除與可讀檔名（`index.html`、`style.css`、`app.js`、`locales.js`）**：
+  - `#viewer` 新增頂部張數位置（`#viewerPos`）與底部操作條（`#prevPhoto`／`#nextPhoto` 上下張切換與鍵盤左右鍵、`#viewerSave` 單張下載、`#viewerShare` 單張分享、`#viewerRemove` 單張刪除）。
+  - `#album` 為目前疊圖基準照片加上左上角「基準」角標（`.ref-badge`），刪除基準張時於 `#notice` 顯示提示（`guideRemoved`）。
+  - 徹底移除原生 `window.confirm()`，改以按鈕內嵌兩段式確認（`#remove`／`#viewerRemove` 進入 `.armed` 狀態顯示「再點一次刪除」，3.5 秒自動復原，符合 R099）。
+  - `fileOf()`／`filesOf()` 與 ZIP 匯出改用人類可讀時間戳記檔名（`same-frame-YYYYMMDD-HHmmss.jpg`／`.zip`，同秒自動加序號防撞名）。
+- **Top 3 頂欄與 `#info` 80/20 減法（`index.html`、`style.css`、`locales.js`）**：
+  - 將低頻語系選單 `#language` 從主畫面 `<header>` 收進 `#info` 的 `.pref` 偏好設定區，主頁頂欄只留品牌、版號與 `?`。
+  - `#shareApp` 維持於說明頁頂端但改為低調薄荷綠幽靈按鈕，把視覺焦點還給 `.pref`；將離線版 HTML 與 iOS/Android 加入主畫面教學收進折疊 `<details>`（`#offlineSection`／`#installGuide`）。
+- **驗收與封存**：
+  - 透過 `node tools/prepare-preview.mjs` 編為 `v006` 並重建 `offline.html`；透過 `node tools/history.mjs` 封存 `v005` 至 `history/v005.html` 並更新 `history/index.json`。
+  - `node --test tools/verify.mjs` **20/20 PASS**；`stability-lint.mjs same-frame` **0 error, 0 warn**；`stability-smoke.mjs same-frame` **5/5 gates PASS**。
+  - 本輪未直接修改 `webApps` 公開清單，透過 `directory-queue.mjs` 排隊交由總控統一同步。
+
 ## v005 R2 規範升級、防禦性前端、UI 打磨與 CI
 
 2026-12-25 依最新 `webapp-kit` 規範（`d6540e5`）完成全面升級、UI 打磨、封存 `v004` 與 CI 補齊，基準為已推送的 `v004`（`5586a2d`）。
